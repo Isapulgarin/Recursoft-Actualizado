@@ -1,0 +1,722 @@
+/* ==========================================================================
+   RecurSoft - Componentes reutilizables
+   ========================================================================== */
+
+/* Espaciado y elementos de apoyo */
+.section-gap {
+    margin-bottom: 1.15rem;
+}
+
+.filter-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+    padding: 0.35rem 0.7rem;
+    border-radius: 999px;
+    background: var(--gris-100);
+    color: var(--color-text);
+    font-size: 0.78rem;
+    font-weight: 600;
+    border: 1px solid var(--gris-200);
+}
+
+.action-btns {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.45rem;
+}
+
+.table-actions .btn {
+    min-width: 38px;
+}
+
+.legend-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+}
+
+.legend-dot.ok { background: var(--color-secondary); }
+.legend-dot.warn { background: var(--color-accent); }
+.legend-dot.danger { background: var(--color-danger); }
+
+.profile-cover {
+    height: 92px;
+    background: var(--color-secondary);
+    border-radius: var(--radius) var(--radius) 0 0;
+}
+
+.profile-avatar {
+    width: 88px;
+    height: 88px;
+    border-radius: 50%;
+    border: 4px solid var(--blanco);
+    margin-top: -44px;
+    object-fit: cover;
+    background: var(--blanco);
+}
+
+.notif-item {
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--gris-200);
+}
+
+.notif-item:last-child {
+    border-bottom: 0;
+}
+
+.resource-card-skeleton {
+    height: 100%;
+    min-height: 210px;
+}
+
+.kbd-hint {
+    font-size: 0.75rem;
+    color: var(--gris-400);
+}
+
+.offcanvas-backdrop {
+    z-index: 1040;
+}
+
+/* Identidad visual compartida basada en Beneficiarios */
+.main-content {
+    color: #243247;
+    font-family: "Inter", "Segoe UI", sans-serif;
+}
+
+.main-content .page-heading h1,
+.main-content .page-heading h2 {
+    margin-bottom: 7px;
+    color: #17375e;
+    font-size: 26px;
+    font-weight: 800;
+    letter-spacing: -.5px;
+}
+
+.main-content .page-heading p {
+    margin: 0;
+    color: #718096;
+    font-size: 13px;
+}
+
+.main-content .card-rs,
+.main-content .card-categoria,
+.main-content .empleado-card,
+.main-content .usuario-card,
+.main-content .admin-card,
+.main-content .prestamo-card,
+.main-content .devolucion-card,
+.main-content .resumen-card,
+.main-content .filtros-empleados,
+.main-content .filtros-usuarios,
+.main-content .filtros-prestamos,
+.main-content .filtros-recursos,
+.main-content .filtros-categorias,
+.main-content .panel-devoluciones,
+.main-content .stat-card,
+.main-content .tabla-empleados-contenedor,
+.main-content .tabla-usuarios-contenedor,
+.main-content .tabla-administradores-contenedor,
+.main-content .tabla-prestamos-contenedor,
+.main-content .tabla-recursos,
+.main-content .tabla-categorias-contenedor,
+.main-content .tabla-devoluciones-contenedor,
+.main-content .panel-administradores {
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
+    background: #fff;
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .045);
+}
+
+.main-content .card-rs > .card-header {
+    padding: 14px 18px;
+    border: 0;
+    border-bottom: 1px solid #e8edf5;
+    border-radius: 12px 12px 0 0;
+    background: #f8faff;
+    color: #17375e;
+    font-weight: 800;
+}
+
+.main-content .empleado-card,
+.main-content .usuario-card,
+.main-content .admin-card,
+.main-content .prestamo-card,
+.main-content .devolucion-card,
+.main-content .resumen-card,
+.main-content .stat-card {
+    transition: transform .22s ease, box-shadow .22s ease;
+}
+
+.main-content .empleado-card:hover,
+.main-content .usuario-card:hover,
+.main-content .admin-card:hover,
+.main-content .prestamo-card:hover,
+.main-content .devolucion-card:hover,
+.main-content .resumen-card:hover,
+.main-content .stat-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20, 40, 70, .08);
+}
+
+.main-content .filtros-header,
+.main-content .filtros-recursos-header,
+.main-content .filtros-prestamos-header,
+.main-content .tabla-empleados-encabezado,
+.main-content .tabla-usuarios-encabezado,
+.main-content .tabla-prestamos-header,
+.main-content .tabla-recursos-header,
+.main-content .tabla-devoluciones-header,
+.main-content .panel-heading {
+    color: #17375e;
+}
+
+.main-content .filtros-titulo h5,
+.main-content .filtros-recursos-header h5,
+.main-content .filtros-prestamos-titulo,
+.main-content .tabla-empleados-encabezado h5,
+.main-content .tabla-usuarios-encabezado h5,
+.main-content .tabla-prestamos-header h5,
+.main-content .tabla-recursos-header h5,
+.main-content .panel-heading h2 {
+    color: #17375e;
+    font-weight: 800;
+}
+
+.main-content .form-label {
+    margin-bottom: 8px;
+    color: #34445d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.main-content .form-control,
+.main-content .form-select,
+.main-content textarea,
+.main-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]) {
+    border: 1px solid #e1e7ef;
+    border-radius: 9px;
+    background-color: #f9fbfe;
+    color: #243247;
+    box-shadow: none;
+    transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+
+.main-content .form-control:hover,
+.main-content .form-select:hover,
+.main-content textarea:hover,
+.main-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):hover {
+    border-color: #93b4e5;
+}
+
+.main-content .form-control:focus,
+.main-content .form-select:focus,
+.main-content textarea:focus,
+.main-content input:not([type="checkbox"]):not([type="radio"]):not([type="hidden"]):focus {
+    border-color: #2563eb;
+    background-color: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .1);
+}
+
+.main-content input[type="date"],
+.main-content input[type="month"],
+.main-content input[type="datetime-local"] {
+    cursor: pointer;
+}
+
+.main-content .btn-registrar,
+.main-content .btn-rs,
+.main-content .btn-primary,
+.main-content .btn-prestamo-principal,
+.main-content .btn-nueva-devolucion,
+.main-content .btn-aplicar-filtros,
+.main-content .btn-buscar,
+.main-content .btn-categoria-principal,
+.main-content .btn-modal-guardar {
+    border: 1px solid #2563eb;
+    border-radius: 9px;
+    background: #2563eb;
+    color: #fff;
+    font-weight: 700;
+    transition: background-color .22s ease, border-color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+
+.main-content .btn-registrar:hover,
+.main-content .btn-rs:hover,
+.main-content .btn-primary:hover,
+.main-content .btn-prestamo-principal:hover,
+.main-content .btn-nueva-devolucion:hover,
+.main-content .btn-aplicar-filtros:hover,
+.main-content .btn-buscar:hover,
+.main-content .btn-categoria-principal:hover,
+.main-content .btn-modal-guardar:hover {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+    transform: translateY(-1px);
+    box-shadow: 0 4px 10px rgba(37, 99, 235, .16);
+}
+
+.main-content .btn-limpiar-filtros,
+.main-content .btn-limpiar,
+.main-content .btn-modal-cancelar {
+    border: 1px solid #e1e7ef;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-weight: 700;
+    transition: background-color .22s ease, border-color .22s ease, color .22s ease;
+}
+
+.main-content .btn-limpiar-filtros:hover,
+.main-content .btn-limpiar:hover,
+.main-content .btn-modal-cancelar:hover {
+    border-color: #cbd5e1;
+    background: #e2e8f0;
+    color: #243247;
+}
+
+.main-content .btn {
+    border-radius: 9px;
+    font-weight: 700;
+    transition: background-color .22s ease, border-color .22s ease, color .22s ease, box-shadow .22s ease, transform .22s ease;
+}
+
+.main-content .btn:not(:disabled):hover {
+    transform: translateY(-1px);
+}
+
+.main-content .table {
+    margin-bottom: 0;
+    color: #243247;
+    vertical-align: middle;
+}
+
+.main-content .table thead th {
+    padding: 14px 13px;
+    border-bottom: 1px solid #e8edf5;
+    background: #f8faff;
+    color: #748197;
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .4px;
+    text-transform: uppercase;
+    white-space: nowrap;
+}
+
+.main-content .table tbody td {
+    padding: 15px 13px;
+    border-bottom: 1px solid #edf0f5;
+    color: #536176;
+    font-size: 12px;
+}
+
+.main-content .table tbody tr {
+    transition: background-color .2s ease;
+}
+
+.main-content .table tbody tr:hover {
+    background-color: #fbfcff;
+}
+
+.main-content .table tbody tr:last-child td {
+    border-bottom: 0;
+}
+
+/* Modales y secciones de formulario */
+.modal .modal-content {
+    overflow: hidden;
+    border: 0;
+    border-radius: 14px;
+    background: #fff;
+    box-shadow: 0 18px 50px rgba(26, 36, 51, .16);
+}
+
+.modal .modal-header {
+    padding: 22px 25px;
+    border: 0;
+    background: linear-gradient(135deg, #17375e 0%, #2563eb 100%);
+    color: #fff;
+}
+
+.modal .modal-title {
+    color: #fff;
+    font-size: 17px;
+    font-weight: 800;
+}
+
+.modal .modal-header p,
+.modal .modal-header small {
+    display: block;
+    margin: 5px 0 0;
+    color: #dbeafe;
+    font-size: 11px;
+}
+
+.modal .btn-close {
+    filter: brightness(0) invert(1);
+    opacity: .9;
+}
+
+.modal .modal-body {
+    max-height: 68vh;
+    padding: 27px;
+    overflow-y: auto;
+    background: #fff;
+}
+
+.modal .seccion-formulario,
+.modal .modal-body h6,
+.modal .seccion-admin-formulario {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 15px;
+    margin: 0 0 18px;
+    border: 0;
+    border-left: 4px solid #2563eb;
+    border-radius: 8px;
+    background: #eff6ff;
+    color: #17375e;
+    font-size: 14px;
+    font-weight: 700;
+}
+
+.modal .seccion-formulario i,
+.modal .modal-body h6 i,
+.modal .seccion-admin-formulario i {
+    margin: 0;
+    color: #2563eb;
+    font-size: 17px;
+}
+
+.modal .form-label {
+    margin-bottom: 9px;
+    color: #34445d;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.modal .form-control,
+.modal .form-select {
+    min-height: 45px;
+    padding: 10px 13px;
+    border: 1px solid #e1e7ef;
+    border-radius: 9px;
+    background: #f9fbfe;
+    color: #243247;
+    font-size: 12px;
+    box-shadow: none;
+    transition: border-color .22s ease, box-shadow .22s ease, background-color .22s ease;
+}
+
+.modal textarea.form-control {
+    min-height: 88px;
+    resize: vertical;
+}
+
+.modal .form-control:hover,
+.modal .form-select:hover {
+    border-color: #93b4e5;
+}
+
+.modal .form-control:focus,
+.modal .form-select:focus {
+    border-color: #2563eb;
+    background: #fff;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
+}
+
+.modal .form-control[readonly] {
+    background: #f8fafc;
+    color: #536176;
+}
+
+.modal .modal-footer {
+    display: flex;
+    justify-content: flex-end;
+    gap: 10px;
+    padding: 17px 25px;
+    border-top: 1px solid #e8edf5;
+    background: #f8fafc;
+}
+
+.modal .modal-footer .btn,
+.modal .modal-footer [class*="btn-modal-"] {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    min-height: 41px;
+    padding: 9px 17px;
+    border: 1px solid #e1e7ef;
+    border-radius: 9px;
+    background: #f1f5f9;
+    color: #64748b;
+    font-size: 12px;
+    font-weight: 700;
+    text-decoration: none;
+    transition: background-color .22s ease, border-color .22s ease, color .22s ease, transform .22s ease;
+}
+
+.modal .modal-footer button[type="submit"],
+.modal .modal-footer .btn-primary,
+.modal .modal-footer .btn-rs,
+.modal .modal-footer .btn-categoria-principal,
+.modal .modal-footer .btn-modal-guardar {
+    border-color: #2563eb;
+    background: #2563eb;
+    color: #fff;
+}
+
+.modal .modal-footer .btn:hover,
+.modal .modal-footer [class*="btn-modal-"]:hover {
+    transform: translateY(-1px);
+}
+
+.modal .modal-footer button[type="submit"]:hover,
+.modal .modal-footer .btn-primary:hover,
+.modal .modal-footer .btn-rs:hover,
+.modal .modal-footer .btn-categoria-principal:hover,
+.modal .modal-footer .btn-modal-guardar:hover {
+    border-color: #1d4ed8;
+    background: #1d4ed8;
+    color: #fff;
+}
+
+/* Notificaciones y confirmaciones compartidas */
+.rs-toast-contenedor {
+    position: fixed;
+    top: 85px;
+    right: 22px;
+    z-index: 2000;
+    display: flex;
+    width: min(380px, calc(100vw - 30px));
+    flex-direction: column;
+    gap: 12px;
+    pointer-events: none;
+}
+
+.rs-toast {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 16px;
+    border-left: 5px solid #198754;
+    border-radius: 12px;
+    background: #fff;
+    box-shadow: 0 8px 28px rgba(0, 0, 0, .15);
+    opacity: 0;
+    transform: translateX(35px);
+    transition: opacity .3s ease, transform .3s ease;
+    pointer-events: auto;
+}
+
+.rs-toast.visible {
+    opacity: 1;
+    transform: translateX(0);
+}
+
+.rs-toast.error {
+    border-left-color: #dc3545;
+}
+
+.rs-toast.warning {
+    border-left-color: #f59e0b;
+}
+
+.rs-toast.info {
+    border-left-color: #2563eb;
+}
+
+.rs-toast-icono {
+    flex-shrink: 0;
+    color: #198754;
+    font-size: 23px;
+}
+
+.rs-toast.error .rs-toast-icono {
+    color: #dc3545;
+}
+
+.rs-toast.warning .rs-toast-icono {
+    color: #f59e0b;
+}
+
+.rs-toast.info .rs-toast-icono {
+    color: #2563eb;
+}
+
+.rs-toast-contenido {
+    flex: 1;
+    min-width: 0;
+}
+
+.rs-toast-contenido strong {
+    display: block;
+    margin-bottom: 4px;
+    color: #212529;
+}
+
+.rs-toast-contenido span {
+    color: #6c757d;
+    font-size: 13px;
+    overflow-wrap: anywhere;
+}
+
+.rs-toast-cerrar {
+    border: 0;
+    background: transparent;
+    color: #777;
+    font-size: 20px;
+    cursor: pointer;
+}
+
+.rs-confirmacion-fondo {
+    position: fixed;
+    inset: 0;
+    z-index: 2100;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    background: rgba(15, 23, 42, .55);
+    opacity: 0;
+    visibility: hidden;
+    transition: opacity .25s ease, visibility .25s ease;
+}
+
+.rs-confirmacion-fondo.visible {
+    opacity: 1;
+    visibility: visible;
+}
+
+.rs-confirmacion {
+    width: 100%;
+    max-width: 390px;
+    padding: 28px;
+    border-radius: 16px;
+    background: #fff;
+    box-shadow: 0 15px 45px rgba(0, 0, 0, .2);
+    text-align: center;
+    transform: translateY(15px) scale(.97);
+    transition: transform .25s ease;
+}
+
+.rs-confirmacion-fondo.visible .rs-confirmacion {
+    transform: translateY(0) scale(1);
+}
+
+.rs-confirmacion-icono {
+    margin-bottom: 12px;
+    color: #2563eb;
+    font-size: 38px;
+}
+
+.rs-confirmacion-icono.danger {
+    color: #dc3545;
+}
+
+.rs-confirmacion h5 {
+    margin: 0 0 10px;
+    color: #17375e;
+    font-size: 19px;
+    font-weight: 800;
+}
+
+.rs-confirmacion p {
+    margin: 0;
+    color: #64748b;
+    font-size: 14px;
+}
+
+.rs-confirmacion-botones {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 22px;
+}
+
+.rs-confirmacion-botones .btn {
+    min-width: 115px;
+    border-radius: 9px;
+}
+
+.rs-confirmacion-botones .btn-danger {
+    border-color: #dc3545;
+    background: #dc3545;
+    color: #fff;
+}
+
+.rs-confirmacion-botones .btn-danger:hover {
+    border-color: #bb2d3b;
+    background: #bb2d3b;
+    color: #fff;
+}
+
+@media (max-width: 768px) {
+    .main-content .page-heading h1,
+    .main-content .page-heading h2 {
+        font-size: 22px;
+    }
+
+    .modal .modal-header,
+    .modal .modal-footer {
+        padding: 17px 18px;
+    }
+
+    .modal .modal-body {
+        max-height: 72vh;
+        padding: 18px;
+    }
+}
+
+@media (max-width: 576px) {
+    .rs-toast-contenedor {
+        top: 70px;
+        right: 15px;
+    }
+
+    .modal .modal-footer {
+        align-items: stretch;
+        flex-direction: column-reverse;
+    }
+
+    .modal .modal-footer .btn,
+    .modal .modal-footer [class*="btn-modal-"] {
+        width: 100%;
+    }
+
+    .rs-confirmacion {
+        padding: 22px;
+    }
+
+    .rs-confirmacion-botones {
+        flex-direction: column-reverse;
+    }
+
+    .rs-confirmacion-botones .btn {
+        width: 100%;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-content .empleado-card,
+    .main-content .usuario-card,
+    .main-content .admin-card,
+    .main-content .prestamo-card,
+    .main-content .devolucion-card,
+    .main-content .resumen-card,
+    .main-content .stat-card,
+    .modal .form-control,
+    .modal .form-select,
+    .main-content .form-control,
+    .main-content .form-select,
+    .rs-toast,
+    .rs-confirmacion-fondo,
+    .rs-confirmacion {
+        transition: none;
+    }
+}

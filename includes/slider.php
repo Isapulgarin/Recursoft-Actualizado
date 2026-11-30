@@ -22,10 +22,12 @@ $activePage = $activePage ?? '';
             <span class="sidebar-label">Principal</span>
             <a class="nav-link <?php echo rs_is_active('dashboard', $activePage); ?>" href="index.php">
                 <i class="bi bi-speedometer2"></i><span class="sidebar-text">Dashboard</span>
+            
             </a>
-            <a class="nav-link <?php echo rs_is_active('usuarios', $activePage); ?>" href="usuarios.php">
-                <i class="bi bi-people"></i><span class="sidebar-text">Usuarios</span>
+              <a class="nav-link <?php echo rs_is_active('beneficiarios', $activePage); ?>" href="beneficiarios.php">
+                <i class="bi bi-person-vcard"></i><span class="sidebar-text">Beneficiarios  </span>
             </a>
+           
             <a class="nav-link <?php echo rs_is_active('recursos', $activePage); ?>" href="recursos.php">
                 <i class="bi bi-box-seam"></i><span class="sidebar-text">Recursos</span>
             </a>
@@ -42,12 +44,11 @@ $activePage = $activePage ?? '';
             </a>
 
             <span class="sidebar-label">Catálogos</span>
-            <a class="nav-link <?php echo rs_is_active('empleados', $activePage); ?>" href="empleados.php">
-                <i class="bi bi-person-badge"></i><span class="sidebar-text">Empleados</span>
+          
+             <a class="nav-link <?php echo rs_is_active('usuarios', $activePage); ?>" href="usuarios.php">
+                <i class="bi bi-people"></i><span class="sidebar-text">Usuarios</span>
             </a>
-            <a class="nav-link <?php echo rs_is_active('empleados', $activePage); ?>" href="administradores.php">
-                <i class="bi bi-person-badge"></i><span class="sidebar-text">Administradores</span>
-            </a>
+
             <a class="nav-link <?php echo rs_is_active('categorias', $activePage); ?>" href="categorias.php">
                 <i class="bi bi-tags"></i><span class="sidebar-text">Categorías</span>
             </a>
@@ -65,9 +66,6 @@ $activePage = $activePage ?? '';
             <a class="nav-link <?php echo rs_is_active('reportes', $activePage); ?>" href="reportes.php">
                 <i class="bi bi-graph-up"></i><span class="sidebar-text">Reportes</span>
             </a>
-            <a class="nav-link <?php echo rs_is_active('reportes_danos', $activePage); ?>" href="reportes_danos.php">
-                <i class="bi bi-exclamation-triangle"></i><span class="sidebar-text">Reportes de daños</span>
-            </a>
             <a class="nav-link <?php echo rs_is_active('chatbot', $activePage); ?>" href="chatbot.php">
                 <i class="bi bi-chat-dots"></i><span class="sidebar-text">Chatbot y Asistencia</span>
             </a>
@@ -84,3 +82,4 @@ $activePage = $activePage ?? '';
         </div>
     </div>
 </aside>
+<script src="../JS/sidebar-animaciones.js" defer></script>

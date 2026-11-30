@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../includes/auth.php';
@@ -36,51 +35,18 @@ $stmtResponsableSesion = $conexion->prepare("
         ca.id_cuenta,
         ca.nombre_usuario,
         ca.correo,
-        ca.id_rol,
-
         CASE
-            WHEN ca.id_rol = 1 THEN 'Administrador'
-            WHEN ca.id_rol = 2 THEN 'Empleado'
-            ELSE 'Usuario'
-        END AS rol_nombre,
-
-        CASE
-            WHEN ca.id_rol = 1 THEN
-                COALESCE(
-                    NULLIF(TRIM(CONCAT(a.nombre, ' ', a.apellido)), ''),
-                    ca.nombre_usuario
-                )
-            WHEN ca.id_rol = 2 THEN
-                COALESCE(
-                    NULLIF(TRIM(CONCAT(e.nombre, ' ', e.apellido)), ''),
-                    ca.nombre_usuario
-                )
-            ELSE ca.nombre_usuario
-        END AS nombre_responsable,
-
-        CASE
-            WHEN ca.id_rol = 1 THEN a.telefono
-            WHEN ca.id_rol = 2 THEN e.telefono
-            ELSE NULL
-        END AS telefono_responsable,
-
-        CASE
-            WHEN ca.id_rol = 1 THEN 'Administrador'
-            WHEN ca.id_rol = 2 THEN e.cargo
-            ELSE 'Usuario'
-        END AS cargo_responsable
-
-    FROM cuenta_acceso ca
-
-    LEFT JOIN administrador a
-        ON a.id_cuenta = ca.id_cuenta
-
-    LEFT JOIN empleado e
-        ON e.id_empleado = ca.id_empleado
-
+            WHEN ca.tipo_usuario = 'Administrador' THEN 1
+            WHEN ca.tipo_usuario = 'Empleado' THEN 2
+            ELSE 0
+        END AS id_rol,
+        ca.tipo_usuario AS rol_nombre,
+        ca.nombre_usuario AS nombre_responsable,
+        NULL AS telefono_responsable,
+        ca.tipo_usuario AS cargo_responsable
+    FROM usuarios ca
     WHERE ca.id_cuenta = :id_cuenta
       AND ca.estado = 'Activo'
-
     LIMIT 1
 ");
 
@@ -96,22 +62,20 @@ if (!$responsableSesion) {
 }
 
 /* =====================================================
-   PERSONAS QUE RECIBEN LOS RECURSOS
+   BENEFICIARIOS QUE RECIBEN LOS RECURSOS
 ===================================================== */
 
 $stmtUsuarios = $conexion->prepare("
     SELECT
-        id_usuario,
+        id_beneficiario,
         nombre,
         apellido,
-        tipo_usuario,
+        tipo_beneficiario,
         correo,
         telefono,
         estado
-    FROM usuario
+    FROM beneficiarios
     WHERE estado = 'Activo'
-      AND tipo_usuario IS NOT NULL
-      AND tipo_usuario <> ''
     ORDER BY nombre ASC
 ");
 
@@ -175,15 +139,16 @@ $params = [];
 if ($buscar !== '') {
 
     $where[] = "(
-        CONCAT(u.nombre, ' ', u.apellido) LIKE :buscar1
-        OR CONCAT(e.nombre, ' ', e.apellido) LIKE :buscar2
-        OR r.nombre_recurso LIKE :buscar3
-        OR r.codigo_interno LIKE :buscar4
-        OR CAST(p.id_prestamo AS CHAR) LIKE :buscar5
-        OR ca.correo LIKE :buscar6
-        OR ca.nombre_usuario LIKE :buscar7
-        OR CONCAT(a.nombre, ' ', a.apellido) LIKE :buscar8
-        OR CONCAT(er.nombre, ' ', er.apellido) LIKE :buscar9
+        u.nombre LIKE :buscar1
+        OR u.apellido LIKE :buscar2
+        OR e.nombre_usuario LIKE :buscar3
+        OR r.nombre_recurso LIKE :buscar4
+        OR r.codigo_interno LIKE :buscar5
+        OR CAST(p.id_prestamo AS CHAR) LIKE :buscar6
+        OR ca.correo LIKE :buscar7
+        OR ca.nombre_usuario LIKE :buscar8
+        OR u.correo LIKE :buscar9
+        OR e.correo LIKE :buscar10
     )";
 
     $valorBuscar = "%{$buscar}%";
@@ -197,6 +162,7 @@ if ($buscar !== '') {
     $params[':buscar7'] = $valorBuscar;
     $params[':buscar8'] = $valorBuscar;
     $params[':buscar9'] = $valorBuscar;
+    $params[':buscar10'] = $valorBuscar;
 }
 
 if ($estadoFiltro !== '') {
@@ -221,7 +187,7 @@ $sqlPrestamos = "
     SELECT
         p.id_prestamo,
         p.id_empleado,
-        p.id_usuario_entrega,
+        p.id_beneficiario,
         p.id_cuenta_responsable,
         p.id_recurso,
         p.cantidad,
@@ -235,83 +201,48 @@ $sqlPrestamos = "
         p.observaciones,
         p.observaciones_devolucion,
 
-        /* PERSONA RECEPTORA */
-
+        /* BENEFICIARIO RECEPTOR */
         u.nombre AS receptor_nombre,
         u.apellido AS receptor_apellido,
-        u.tipo_usuario AS receptor_tipo,
+        u.tipo_beneficiario AS receptor_tipo,
         u.correo AS receptor_correo,
         u.telefono AS receptor_telefono,
 
         /* EMPLEADO ASOCIADO */
-
-        e.nombre AS empleado_nombre,
-        e.apellido AS empleado_apellido,
-        e.cargo AS empleado_cargo,
+        e.nombre_usuario AS empleado_nombre,
+        '' AS empleado_apellido,
+        e.tipo_usuario AS empleado_cargo,
 
         /* CUENTA RESPONSABLE */
-
         ca.id_cuenta AS responsable_id_cuenta,
         ca.nombre_usuario AS responsable_usuario,
         ca.correo AS responsable_correo,
-        ca.id_rol AS responsable_id_rol,
 
         CASE
-            WHEN ca.id_rol = 1 THEN
-                COALESCE(
-                    NULLIF(TRIM(CONCAT(a.nombre, ' ', a.apellido)), ''),
-                    ca.nombre_usuario
-                )
+            WHEN ca.tipo_usuario = 'Administrador' THEN 1
+            WHEN ca.tipo_usuario = 'Empleado' THEN 2
+            ELSE 0
+        END AS responsable_id_rol,
 
-            WHEN ca.id_rol = 2 THEN
-                COALESCE(
-                    NULLIF(TRIM(CONCAT(er.nombre, ' ', er.apellido)), ''),
-                    ca.nombre_usuario
-                )
-
-            ELSE
-                COALESCE(ca.nombre_usuario, 'No registrado')
-        END AS responsable_nombre,
-
-        CASE
-            WHEN ca.id_rol = 1 THEN 'Administrador'
-            WHEN ca.id_rol = 2 THEN 'Empleado'
-            ELSE 'No registrado'
-        END AS responsable_rol,
-
-        CASE
-            WHEN ca.id_rol = 1 THEN 'Administrador'
-            WHEN ca.id_rol = 2 THEN er.cargo
-            ELSE NULL
-        END AS responsable_cargo,
-
-        CASE
-            WHEN ca.id_rol = 1 THEN a.telefono
-            WHEN ca.id_rol = 2 THEN er.telefono
-            ELSE NULL
-        END AS responsable_telefono,
+        COALESCE(ca.nombre_usuario, 'No registrado') AS responsable_nombre,
+        COALESCE(ca.tipo_usuario, 'No registrado') AS responsable_rol,
+        ca.tipo_usuario AS responsable_cargo,
+        NULL AS responsable_telefono,
 
         /* RECURSO */
-
         r.nombre_recurso,
         r.codigo_interno
 
     FROM prestamo p
 
-    LEFT JOIN usuario u
-        ON p.id_usuario_entrega = u.id_usuario
+    LEFT JOIN beneficiarios u
+        ON p.id_beneficiario = u.id_beneficiario
 
-    LEFT JOIN empleado e
-        ON p.id_empleado = e.id_empleado
+    LEFT JOIN usuarios e
+        ON p.id_empleado = e.id_cuenta
 
-    LEFT JOIN cuenta_acceso ca
+    LEFT JOIN usuarios ca
         ON p.id_cuenta_responsable = ca.id_cuenta
-
-    LEFT JOIN administrador a
-        ON a.id_cuenta = ca.id_cuenta
-
-    LEFT JOIN empleado er
-        ON er.id_empleado = ca.id_empleado
 
     LEFT JOIN recurso r
         ON p.id_recurso = r.id_recurso
@@ -368,17 +299,16 @@ require_once __DIR__ . '/../includes/navbar.php';
             <p>Administra la entrega y devolución de los recursos institucionales.</p>
         </div>
 
-        <button
-            type="button"
-            class="btn btn-primary btn-prestamo-principal"
-            data-bs-toggle="modal"
-            data-bs-target="#modalPrestamo"
-            onclick="prepararNuevoPrestamo()">
+       <button
+    type="button"
+    class="btn btn-primary btn-prestamo-principal"
+    data-bs-toggle="modal"
+    data-bs-target="#modalPrestamo">
 
-            <i class="bi bi-plus-circle"></i>
-            Registrar préstamo
+    <i class="bi bi-plus-circle"></i>
+    Registrar préstamo
 
-        </button>
+</button>
 
     </div>
 
@@ -719,7 +649,8 @@ require_once __DIR__ . '/../includes/navbar.php';
                                         <form
                                             action="../controllers/PrestamoController.php"
                                             method="POST"
-                                            onsubmit="return confirm('¿Estás seguro de eliminar este préstamo?');">
+                                            data-rs-confirm
+                                            data-confirm-message="¿Estás seguro de eliminar este préstamo? Esta acción no se puede deshacer.">
 
                                             <?= rs_csrf_field() ?>
 
@@ -768,7 +699,9 @@ require_once __DIR__ . '/../includes/navbar.php';
 
 </main>
 
-<!-- MODAL -->
+<!-- =====================================================
+     MODAL DE PRÉSTAMOS
+===================================================== -->
 
 <div
     class="modal fade modal-prestamo"
@@ -824,13 +757,13 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                     <div class="mb-3">
 
-                        <label for="id_usuario_entrega" class="form-label">
+                        <label for="id_beneficiario" class="form-label">
                             Seleccionar persona *
                         </label>
 
                         <select
-                            name="id_usuario_entrega"
-                            id="id_usuario_entrega"
+                            name="id_beneficiario"
+                            id="id_beneficiario"
                             class="form-select"
                             required>
 
@@ -838,10 +771,10 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                             <?php foreach ($usuarios as $usuario): ?>
 
-                                <option value="<?= h($usuario['id_usuario']) ?>">
+                                <option value="<?= h($usuario['id_beneficiario']) ?>">
 
                                     <?= h($usuario['nombre'] . ' ' . $usuario['apellido']) ?>
-                                    - <?= h($usuario['tipo_usuario']) ?>
+                                    - <?= h($usuario['tipo_beneficiario']) ?>
 
                                 </option>
 
@@ -849,12 +782,18 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                         </select>
 
+                        <?php if (empty($usuarios)): ?>
+                            <small class="text-danger">
+                                No hay beneficiarios activos registrados.
+                            </small>
+                        <?php endif; ?>
+
                     </div>
 
                     <div class="row g-3 mb-4">
 
                         <div class="col-md-6">
-                            <label class="form-label">Tipo de usuario</label>
+                            <label class="form-label">Tipo de beneficiario</label>
                             <input type="text" id="receptorTipo" class="form-control" readonly>
                         </div>
 
@@ -1150,7 +1089,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                         <i class="bi bi-info-circle"></i>
 
-                        La persona receptora se selecciona de los usuarios registrados.
+                        La persona receptora se selecciona de los beneficiarios registrados.
                         El responsable se identifica automáticamente según la cuenta que inició sesión.
 
                     </div>
@@ -1185,140 +1124,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 
 </div>
 
-<script>
 
-const usuariosRecursoft = <?= json_encode(
-    $usuarios,
-    JSON_HEX_APOS |
-    JSON_HEX_QUOT |
-    JSON_HEX_TAG |
-    JSON_HEX_AMP
-) ?>;
-
-const selectorReceptor = document.getElementById('id_usuario_entrega');
-
-function mostrarDatosReceptor(idUsuario) {
-
-    const usuario = usuariosRecursoft.find(
-        u => String(u.id_usuario) === String(idUsuario)
-    );
-
-    document.getElementById('receptorTipo').value =
-        usuario ? usuario.tipo_usuario || '' : '';
-
-    document.getElementById('receptorCorreo').value =
-        usuario ? usuario.correo || '' : '';
-
-    document.getElementById('receptorTelefono').value =
-        usuario ? usuario.telefono || '' : '';
-
-    document.getElementById('receptorEstado').value =
-        usuario ? usuario.estado || '' : '';
-}
-
-selectorReceptor.addEventListener('change', function () {
-    mostrarDatosReceptor(this.value);
-});
-
-function obtenerFechaLocal() {
-
-    const hoy = new Date();
-
-    return new Date(
-        hoy.getTime() - hoy.getTimezoneOffset() * 60000
-    ).toISOString().slice(0, 10);
-}
-
-function prepararNuevoPrestamo() {
-
-    document.getElementById('tituloModalPrestamo').textContent =
-        'Registrar préstamo';
-
-    document.getElementById('accionPrestamo').value = 'guardar';
-    document.getElementById('id_prestamo').value = '';
-
-    selectorReceptor.value = '';
-    mostrarDatosReceptor('');
-
-    document.getElementById('id_recurso').value = '';
-    document.getElementById('cantidad').value = '1';
-
-    const fechaLocal = obtenerFechaLocal();
-
-    document.getElementById('fecha_solicitud').value = fechaLocal;
-    document.getElementById('fecha_entrega').value = fechaLocal;
-    document.getElementById('fecha_devolucion_programada').value = '';
-
-    document.getElementById('fecha_devolucion_real').value = '';
-    document.getElementById('estado_recurso_entrega').value = '';
-    document.getElementById('estado_recurso_devolucion').value = '';
-    document.getElementById('observaciones').value = '';
-    document.getElementById('observaciones_devolucion').value = '';
-
-    document.getElementById('grupoEstadoPrestamo').style.display = 'none';
-    document.getElementById('grupoFechaReal').style.display = 'none';
-    document.getElementById('grupoEstadoDevolucion').style.display = 'none';
-    document.getElementById('grupoObservacionesDevolucion').style.display = 'none';
-
-    document.getElementById('estado').value = 'Activo';
-}
-
-function editarPrestamo(p) {
-
-    prepararNuevoPrestamo();
-
-    document.getElementById('tituloModalPrestamo').textContent =
-        'Editar préstamo';
-
-    document.getElementById('accionPrestamo').value = 'editar';
-    document.getElementById('id_prestamo').value = p.id_prestamo;
-
-    selectorReceptor.value = p.id_usuario_entrega || '';
-    mostrarDatosReceptor(p.id_usuario_entrega);
-
-    document.getElementById('id_recurso').value = p.id_recurso || '';
-    document.getElementById('cantidad').value = p.cantidad || '1';
-
-    document.getElementById('fecha_solicitud').value =
-        p.fecha_solicitud || '';
-
-    document.getElementById('fecha_entrega').value =
-        p.fecha_entrega || '';
-
-    document.getElementById('fecha_devolucion_programada').value =
-        p.fecha_devolucion_programada || '';
-
-    document.getElementById('fecha_devolucion_real').value =
-        p.fecha_devolucion_real || '';
-
-    document.getElementById('estado').value =
-        p.estado || 'Activo';
-
-    document.getElementById('estado_recurso_entrega').value =
-        p.estado_recurso_entrega || '';
-
-    document.getElementById('estado_recurso_devolucion').value =
-        p.estado_recurso_devolucion || '';
-
-    document.getElementById('observaciones').value =
-        p.observaciones || '';
-
-    document.getElementById('observaciones_devolucion').value =
-        p.observaciones_devolucion || '';
-
-    document.getElementById('grupoEstadoPrestamo').style.display = 'block';
-    document.getElementById('grupoFechaReal').style.display = 'block';
-    document.getElementById('grupoEstadoDevolucion').style.display = 'block';
-    document.getElementById('grupoObservacionesDevolucion').style.display = 'block';
-
-    const modal = bootstrap.Modal.getOrCreateInstance(
-        document.getElementById('modalPrestamo')
-    );
-
-    modal.show();
-}
-
-</script>
 
 <?php
 
@@ -1326,3 +1132,15 @@ require_once __DIR__ . '/../includes/footer.php';
 require_once __DIR__ . '/../includes/scripts.php';
 
 ?>
+
+<script>
+    window.usuariosRecursoft = <?= json_encode(
+        $usuarios,
+        JSON_HEX_APOS |
+        JSON_HEX_QUOT |
+        JSON_HEX_TAG |
+        JSON_HEX_AMP
+    ) ?>;
+</script>
+
+<script src="../JS/prestamos.js" defer></script>

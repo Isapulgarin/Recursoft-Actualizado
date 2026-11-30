@@ -5,6 +5,47 @@
 $navbarUserName = $navbarUserName ?? 'Administrador';
 $navbarUserRole = $navbarUserRole ?? 'Rol administrativo';
 ?>
+
+<style>
+/* Estilo moderno y sutil para la barra de desplazamiento del sidebar */
+#sidebarRecursoft,
+#sidebarRecursoft .offcanvas-body,
+#sidebarRecursoft nav,
+#sidebarRecursoft ul {
+    scrollbar-width: thin; /* Firefox */
+    scrollbar-color: rgba(255, 255, 255, 0.2) transparent; /* Firefox */
+}
+
+#sidebarRecursoft::-webkit-scrollbar,
+#sidebarRecursoft .offcanvas-body::-webkit-scrollbar,
+#sidebarRecursoft nav::-webkit-scrollbar,
+#sidebarRecursoft ul::-webkit-scrollbar {
+    width: 5px; /* Grosor delgado */
+}
+
+#sidebarRecursoft::-webkit-scrollbar-track,
+#sidebarRecursoft .offcanvas-body::-webkit-scrollbar-track,
+#sidebarRecursoft nav::-webkit-scrollbar-track,
+#sidebarRecursoft ul::-webkit-scrollbar-track {
+    background: transparent; /* Quita el fondo blanco */
+}
+
+#sidebarRecursoft::-webkit-scrollbar-thumb,
+#sidebarRecursoft .offcanvas-body::-webkit-scrollbar-thumb,
+#sidebarRecursoft nav::-webkit-scrollbar-thumb,
+#sidebarRecursoft ul::-webkit-scrollbar-thumb {
+    background-color: rgba(255, 255, 255, 0.2); /* Color translúcido */
+    border-radius: 10px;
+}
+
+#sidebarRecursoft::-webkit-scrollbar-thumb:hover,
+#sidebarRecursoft .offcanvas-body::-webkit-scrollbar-thumb:hover,
+#sidebarRecursoft nav::-webkit-scrollbar-thumb:hover,
+#sidebarRecursoft ul::-webkit-scrollbar-thumb:hover {
+    background-color: rgba(255, 255, 255, 0.4); /* Brilla un poco al pasar el mouse */
+}
+</style>
+
 <div class="main-wrapper flex-grow-1">
 <header class="navbar-rs d-flex align-items-center justify-content-between gap-2">
     <div class="d-flex align-items-center gap-2 min-w-0">

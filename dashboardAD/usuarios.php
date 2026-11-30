@@ -1,4 +1,3 @@
-
 <?php
 require_once __DIR__ . '/../includes/auth.php';
 rs_requiere_admin();
@@ -19,22 +18,18 @@ $tipoFiltro = trim($_GET['tipo_usuario'] ?? '');
 $estadoFiltro = trim($_GET['estado'] ?? '');
 
 try {
-    $sql = "SELECT * FROM usuario WHERE 1=1";
+    $sql = "SELECT * FROM usuarios WHERE 1=1";
     $parametros = [];
 
     if ($buscar !== '') {
         $sql .= " AND (
-            nombre LIKE :nombre
-            OR apellido LIKE :apellido
+            nombre_usuario LIKE :nombre_usuario
             OR correo LIKE :correo
-            OR telefono LIKE :telefono
         )";
 
         $texto = "%{$buscar}%";
-        $parametros[':nombre'] = $texto;
-        $parametros[':apellido'] = $texto;
+        $parametros[':nombre_usuario'] = $texto;
         $parametros[':correo'] = $texto;
-        $parametros[':telefono'] = $texto;
     }
 
     if ($tipoFiltro !== '') {
@@ -47,27 +42,27 @@ try {
         $parametros[':estado'] = $estadoFiltro;
     }
 
-    $sql .= " ORDER BY id_usuario DESC";
+    $sql .= " ORDER BY id_cuenta DESC";
 
     $consulta = $conexion->prepare($sql);
     $consulta->execute($parametros);
     $usuarios = $consulta->fetchAll(PDO::FETCH_ASSOC);
 
     $totalUsuarios = (int)$conexion
-        ->query("SELECT COUNT(*) FROM usuario WHERE tipo_usuario IS NOT NULL")
+        ->query("SELECT COUNT(*) FROM usuarios WHERE tipo_usuario IS NOT NULL")
         ->fetchColumn();
 
     $totalActivos = (int)$conexion
-        ->query("SELECT COUNT(*) FROM usuario WHERE tipo_usuario IS NOT NULL AND estado = 'Activo'")
+        ->query("SELECT COUNT(*) FROM usuarios WHERE tipo_usuario IS NOT NULL AND estado = 'Activo'")
         ->fetchColumn();
 
     $totalInactivos = (int)$conexion
-        ->query("SELECT COUNT(*) FROM usuario WHERE tipo_usuario IS NOT NULL AND estado = 'Inactivo'")
+        ->query("SELECT COUNT(*) FROM usuarios WHERE tipo_usuario IS NOT NULL AND estado = 'Inactivo'")
         ->fetchColumn();
 
 } catch (PDOException $e) {
     error_log('Error en usuarios.php: ' . $e->getMessage());
-    $errorConsulta = 'No fue posible cargar los usuarios. Verifica la estructura de la tabla usuario.';
+    $errorConsulta = 'No fue posible cargar los usuarios. Verifica la estructura de la tabla usuarios.';
 }
 
 $pageTitle = 'Gestión de usuarios';
@@ -172,7 +167,7 @@ $activePage = 'usuarios';
                         <input type="text"
                                name="buscar"
                                class="form-control"
-                               placeholder="Nombre, apellido, correo o teléfono"
+                               placeholder="Nombre de usuario o correo"
                                value="<?= limpiar($buscar) ?>">
                     </div>
 
@@ -180,7 +175,7 @@ $activePage = 'usuarios';
                         <label class="form-label">Tipo de usuario</label>
                         <select name="tipo_usuario" class="form-select">
                             <option value="">Todos los tipos</option>
-                            <?php foreach (['Estudiante', 'Docente', 'Administrativo', 'Otro'] as $tipo): ?>
+                            <?php foreach (['Administrador', 'Empleado'] as $tipo): ?>
                                 <option value="<?= limpiar($tipo) ?>"
                                     <?= $tipoFiltro === $tipo ? 'selected' : '' ?>>
                                     <?= limpiar($tipo) ?>
@@ -236,8 +231,7 @@ $activePage = 'usuarios';
                             <th>Usuario</th>
                             <th>Tipo</th>
                             <th>Correo electrónico</th>
-                            <th>Teléfono</th>
-                            <th>Estado</th>
+                                                        <th>Estado</th>
                             <th>Acciones</th>
                         </tr>
                     </thead>
@@ -254,21 +248,20 @@ $activePage = 'usuarios';
                             <tr>
                                 <td>
                                     <span class="id-usuario">
-                                        #<?= limpiar($usuario['id_usuario']) ?>
+                                        #<?= limpiar($usuario['id_cuenta']) ?>
                                     </span>
                                 </td>
 
                                 <td>
                                     <div class="usuario-identidad">
                                         <div class="usuario-avatar">
-                                            <?= limpiar(strtoupper(substr($usuario['nombre'] ?? 'U', 0, 1))) ?>
+                                            <?= limpiar(strtoupper(substr($usuario['nombre_usuario'] ?? 'U', 0, 1))) ?>
                                         </div>
                                         <div>
                                             <strong>
-                                                <?= limpiar($usuario['nombre']) ?>
-                                                <?= limpiar($usuario['apellido']) ?>
+                                                <?= limpiar($usuario['nombre_usuario']) ?>
                                             </strong>
-                                            <small>Persona registrada</small>
+                                            <small>Cuenta de acceso</small>
                                         </div>
                                     </div>
                                 </td>
@@ -287,13 +280,6 @@ $activePage = 'usuarios';
                                 </td>
 
                                 <td>
-                                    <span class="dato-usuario">
-                                        <i class="bi bi-telephone"></i>
-                                        <?= limpiar($usuario['telefono']) ?>
-                                    </span>
-                                </td>
-
-                                <td>
                                     <?php if (($usuario['estado'] ?? '') === 'Activo'): ?>
                                         <span class="estado-usuario activo"><span></span> Activo</span>
                                     <?php else: ?>
@@ -307,22 +293,22 @@ $activePage = 'usuarios';
                                                 class="btn-accion editar btn-editar-usuario"
                                                 data-bs-toggle="modal"
                                                 data-bs-target="#modalEditarUsuario"
-                                                data-id="<?= limpiar($usuario['id_usuario']) ?>"
-                                                data-nombre="<?= limpiar($usuario['nombre']) ?>"
-                                                data-apellido="<?= limpiar($usuario['apellido']) ?>"
+                                                data-id="<?= limpiar($usuario['id_cuenta']) ?>"
+                                                data-nombre="<?= limpiar($usuario['nombre_usuario']) ?>"
                                                 data-tipo="<?= limpiar($usuario['tipo_usuario']) ?>"
                                                 data-correo="<?= limpiar($usuario['correo']) ?>"
-                                                data-telefono="<?= limpiar($usuario['telefono']) ?>"
                                                 data-estado="<?= limpiar($usuario['estado']) ?>">
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
 
                                         <form action="../controllers/UsuarioController.php"
                                               method="POST"
-                                              onsubmit="return confirm('¿Estás seguro de eliminar esta persona?');">
+                                              data-rs-confirm
+                                              data-confirm-message="¿Estás seguro de eliminar esta persona?">
                                             <input type="hidden" name="accion" value="eliminar">
-                                            <input type="hidden" name="id_usuario"
-                                                   value="<?= limpiar($usuario['id_usuario']) ?>">
+                                            <input type="hidden" name="id_cuenta"
+                                                   value="<?= limpiar($usuario['id_cuenta']) ?>">
+                                            <?= rs_csrf_field() ?>
                                             <button type="submit" class="btn-accion eliminar">
                                                 <i class="bi bi-trash3"></i>
                                             </button>
@@ -333,7 +319,7 @@ $activePage = 'usuarios';
                         <?php endforeach; ?>
                     <?php else: ?>
                         <tr>
-                            <td colspan="7">
+                            <td colspan="6">
                                 <div class="tabla-vacia">
                                     <i class="bi bi-people"></i>
                                     <h6>No hay usuarios para mostrar</h6>
@@ -362,28 +348,22 @@ $activePage = 'usuarios';
             </div>
 
             <form action="../controllers/UsuarioController.php" method="POST">
+                <?= rs_csrf_field() ?>
                 <input type="hidden" name="accion" value="guardar">
 
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Nombre</label>
-                            <input type="text" name="nombre" class="form-control" maxlength="50" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Apellido</label>
-                            <input type="text" name="apellido" class="form-control" maxlength="50" required>
+                            <label class="form-label">Nombre de usuario</label>
+                            <input type="text" name="nombre_usuario" class="form-control" maxlength="50" required>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">Tipo de usuario</label>
                             <select name="tipo_usuario" class="form-select" required>
                                 <option value="">Seleccionar tipo</option>
-                                <option value="Estudiante">Estudiante</option>
-                                <option value="Docente">Docente</option>
-                                <option value="Administrativo">Administrativo</option>
-                                <option value="Otro">Otro</option>
+                                <option value="Administrador">Administrador</option>
+                                <option value="Empleado">Empleado</option>
                             </select>
                         </div>
 
@@ -401,8 +381,8 @@ $activePage = 'usuarios';
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Teléfono</label>
-                            <input type="tel" name="telefono" class="form-control" maxlength="20" required>
+                            <label class="form-label">Contraseña</label>
+                            <input type="password" name="password" class="form-control" minlength="6" required>
                         </div>
                     </div>
                 </div>
@@ -431,28 +411,22 @@ $activePage = 'usuarios';
             </div>
 
             <form action="../controllers/UsuarioController.php" method="POST">
+                <?= rs_csrf_field() ?>
                 <input type="hidden" name="accion" value="editar">
-                <input type="hidden" name="id_usuario" id="editar_id">
+                <input type="hidden" name="id_cuenta" id="editar_id">
 
                 <div class="modal-body">
                     <div class="row g-3">
                         <div class="col-md-6">
-                            <label class="form-label">Nombre</label>
-                            <input type="text" name="nombre" id="editar_nombre" class="form-control" required>
-                        </div>
-
-                        <div class="col-md-6">
-                            <label class="form-label">Apellido</label>
-                            <input type="text" name="apellido" id="editar_apellido" class="form-control" required>
+                            <label class="form-label">Nombre de usuario</label>
+                            <input type="text" name="nombre_usuario" id="editar_nombre" class="form-control" required>
                         </div>
 
                         <div class="col-md-6">
                             <label class="form-label">Tipo de usuario</label>
                             <select name="tipo_usuario" id="editar_tipo" class="form-select" required>
-                                <option value="Estudiante">Estudiante</option>
-                                <option value="Docente">Docente</option>
-                                <option value="Administrativo">Administrativo</option>
-                                <option value="Otro">Otro</option>
+                                <option value="Administrador">Administrador</option>
+                                <option value="Empleado">Empleado</option>
                             </select>
                         </div>
 
@@ -470,8 +444,8 @@ $activePage = 'usuarios';
                         </div>
 
                         <div class="col-md-6">
-                            <label class="form-label">Teléfono</label>
-                            <input type="tel" name="telefono" id="editar_telefono" class="form-control" required>
+                            <label class="form-label">Nueva contraseña (opcional)</label>
+                            <input type="password" name="password" id="editar_password" class="form-control" minlength="6" placeholder="Dejar vacío para no cambiarla">
                         </div>
                     </div>
                 </div>
@@ -492,10 +466,9 @@ document.querySelectorAll('.btn-editar-usuario').forEach(boton => {
     boton.addEventListener('click', function () {
         document.getElementById('editar_id').value = this.dataset.id;
         document.getElementById('editar_nombre').value = this.dataset.nombre;
-        document.getElementById('editar_apellido').value = this.dataset.apellido;
         document.getElementById('editar_tipo').value = this.dataset.tipo;
         document.getElementById('editar_correo').value = this.dataset.correo;
-        document.getElementById('editar_telefono').value = this.dataset.telefono;
+        document.getElementById('editar_password').value = '';
         document.getElementById('editar_estado').value = this.dataset.estado;
     });
 });

@@ -1,35 +1,21 @@
 
-:root {
-    --color1: var(--color-primary);
-    --color2: var(--color-secondary);
-    --color3: var(--color-secondary);
-    --color4: var(--color-border);
-    --color5: var(--color-background);
-
-    --blanco: var(--color-surface);
-    --gris-50: var(--color-background);
-    --gris-100: #eeeeee;
-    --gris-200: var(--color-border);
-    --gris-400: #777777;
-    --gris-600: var(--color-muted);
-    --gris-800: var(--color-text);
-
-    --radius: 15px;
-    --radius-sm: 10px;
-    --shadow: var(--shadow-sm);
-    --transition: 0.22s ease;
-    --font: "Plus Jakarta Sans", "Segoe UI", sans-serif;
-}
+/* =====================================================
+   RECURSOFT - MÓDULO DE USUARIOS
+   Diseño unificado con Devoluciones y Recursos
+===================================================== */
 
 /* GENERAL */
 
 .usuarios-page {
-    padding: 25px;
-    font-family: var(--font);
-    color: var(--gris-800);
+    padding: 28px;
+    background: #f5f7fb;
+    color: #243247;
+    font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-/* ENCABEZADO */
+/* =====================================================
+   ENCABEZADO
+===================================================== */
 
 .usuarios-page .page-heading {
     display: flex;
@@ -45,37 +31,54 @@
     align-items: center;
     gap: 7px;
     padding: 7px 12px;
-    background: #edf4ff;
-    color: var(--color1);
+    background: #eff6ff;
+    color: #2563eb;
     border-radius: 20px;
     font-size: 10px;
     font-weight: 800;
-    letter-spacing: 0.8px;
+    letter-spacing: .8px;
     margin-bottom: 12px;
 }
 
 .usuarios-page .page-heading h2 {
-    color: var(--color1);
+    color: #17375e;
     font-size: 26px;
     font-weight: 800;
     margin-bottom: 7px;
-    letter-spacing: -0.5px;
+    letter-spacing: -.5px;
 }
 
 .usuarios-page .page-heading p {
-    color: var(--gris-600);
+    color: #718096;
     font-size: 13px;
     margin: 0;
 }
 
 .usuarios-page .btn-registrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
     padding: 12px 19px;
-    border-radius: 10px;
+    background: #2563eb;
+    color: #fff;
+    border: 1px solid #2563eb;
+    border-radius: 9px;
     font-size: 13px;
     font-weight: 700;
+    transition: .22s ease;
 }
 
-/* TARJETAS RESUMEN */
+.usuarios-page .btn-registrar:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* =====================================================
+   TARJETAS RESUMEN
+===================================================== */
 
 .resumen-usuarios {
     margin-bottom: 15px;
@@ -87,16 +90,16 @@
     gap: 17px;
     min-height: 112px;
     padding: 22px;
-    background: var(--blanco);
-    border: 1px solid var(--gris-200);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow);
-    transition: var(--transition);
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
+    transition: .22s ease;
 }
 
 .usuario-card:hover {
     transform: translateY(-3px);
-    box-shadow: 0 12px 28px rgba(50, 87, 139, 0.13);
+    box-shadow: 0 10px 25px rgba(20, 40, 70, .08);
 }
 
 .usuario-card-icono {
@@ -106,48 +109,50 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    border-radius: 15px;
+    border-radius: 14px;
     font-size: 23px;
 }
 
 .icono-azul {
-    color: #32578b;
-    background: #eaf1fc;
+    color: #2563eb;
+    background: #eff6ff;
 }
 
 .icono-verde {
-    color: #218653;
-    background: #e5f6ed;
+    color: #059669;
+    background: #ecfdf5;
 }
 
 .icono-gris {
     color: #64748b;
-    background: #eef2f8;
+    background: #f1f5f9;
 }
 
 .usuario-card span {
     display: block;
-    color: var(--gris-600);
+    color: #718096;
     font-size: 13px;
     margin-bottom: 5px;
 }
 
 .usuario-card h3 {
-    color: var(--color1);
+    color: #17375e;
     font-size: 26px;
     font-weight: 800;
     margin: 0;
 }
 
-/* FILTROS */
+/* =====================================================
+   FILTROS
+===================================================== */
 
 .filtros-usuarios {
-    background: var(--blanco);
-    border: 1px solid var(--gris-200);
-    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
     padding: 24px;
     margin: 20px 0 25px;
-    box-shadow: var(--shadow);
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
 }
 
 .filtros-header {
@@ -157,7 +162,7 @@
     gap: 15px;
     margin-bottom: 23px;
     padding-bottom: 17px;
-    border-bottom: 1px solid var(--gris-200);
+    border-bottom: 1px solid #edf0f5;
 }
 
 .filtros-titulo {
@@ -172,36 +177,35 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: #edf4ff;
-    color: var(--color1);
-    border-radius: 13px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 12px;
     font-size: 20px;
 }
 
 .filtros-titulo h5 {
-    color: var(--gris-800);
+    color: #243247;
     font-size: 15px;
     font-weight: 800;
     margin: 0 0 4px;
 }
 
 .filtros-titulo p {
-    color: var(--gris-600);
+    color: #718096;
     font-size: 12px;
     margin: 0;
 }
 
 .filtros-etiqueta {
     padding: 7px 12px;
-    background: #edf4ff;
-    color: var(--color1);
+    background: #eff6ff;
+    color: #2563eb;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 800;
 }
 
-.usuarios-page .form-label,
-.modal-usuario .form-label {
+.usuarios-page .form-label {
     color: #34445d;
     font-size: 12px;
     font-weight: 700;
@@ -219,7 +223,7 @@
     left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #7890b1;
+    color: #8795a9;
     font-size: 15px;
     z-index: 2;
     pointer-events: none;
@@ -229,20 +233,20 @@
 .filtro-select .form-select {
     height: 46px;
     padding-left: 41px;
-    border: 1px solid var(--gris-200);
-    border-radius: 10px;
+    border: 1px solid #e1e7ef;
+    border-radius: 9px;
     background: #f9fbfe;
-    color: var(--gris-800);
+    color: #243247;
     font-size: 12px;
     box-shadow: none;
-    transition: var(--transition);
+    transition: .22s ease;
 }
 
 .buscador-input .form-control:focus,
 .filtro-select .form-select:focus {
-    background: var(--blanco);
-    border-color: var(--color3);
-    box-shadow: 0 0 0 3px rgba(100, 133, 189, 0.13);
+    background: #fff;
+    border-color: #2563eb;
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
 }
 
 .buscador-input .form-control::placeholder {
@@ -253,7 +257,9 @@
     cursor: pointer;
 }
 
-/* PIE DE FILTROS */
+/* =====================================================
+   PIE DE FILTROS
+===================================================== */
 
 .filtros-footer {
     display: flex;
@@ -263,19 +269,19 @@
     gap: 15px;
     margin-top: 23px;
     padding-top: 18px;
-    border-top: 1px solid var(--gris-200);
+    border-top: 1px solid #edf0f5;
 }
 
 .filtros-info {
     display: flex;
     align-items: center;
     gap: 8px;
-    color: var(--gris-600);
+    color: #718096;
     font-size: 11px;
 }
 
 .filtros-info i {
-    color: var(--color3);
+    color: #2563eb;
     font-size: 15px;
 }
 
@@ -297,41 +303,43 @@
     font-size: 12px;
     font-weight: 700;
     text-decoration: none;
-    transition: var(--transition);
+    transition: .22s ease;
     cursor: pointer;
 }
 
 .btn-limpiar-filtros {
-    background: #f1f4f8;
-    color: var(--gris-600);
-    border: 1px solid var(--gris-200);
+    background: #f8fafc;
+    color: #64748b;
+    border: 1px solid #e1e7ef;
 }
 
 .btn-limpiar-filtros:hover {
-    background: #e4eaf2;
-    color: var(--gris-800);
+    background: #edf2f7;
+    color: #243247;
 }
 
 .btn-aplicar-filtros {
-    background: var(--color1);
-    color: var(--blanco);
-    border: 1px solid var(--color1);
+    background: #2563eb;
+    color: #fff;
+    border: 1px solid #2563eb;
 }
 
 .btn-aplicar-filtros:hover {
-    background: #244675;
-    color: var(--blanco);
+    background: #1d4ed8;
+    color: #fff;
     transform: translateY(-1px);
 }
 
-/* TABLA */
+/* =====================================================
+   TABLA
+===================================================== */
 
 .tabla-usuarios-contenedor {
-    background: var(--blanco);
-    border: 1px solid var(--gris-200);
-    border-radius: var(--radius);
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
     padding: 22px;
-    box-shadow: var(--shadow);
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
     overflow: hidden;
 }
 
@@ -345,14 +353,14 @@
 }
 
 .tabla-usuarios-encabezado h5 {
-    color: var(--color1);
+    color: #17375e;
     font-size: 16px;
     font-weight: 800;
     margin: 0 0 5px;
 }
 
 .tabla-usuarios-encabezado p {
-    color: var(--gris-600);
+    color: #718096;
     font-size: 12px;
     margin: 0;
 }
@@ -362,8 +370,8 @@
     align-items: center;
     gap: 7px;
     padding: 8px 13px;
-    background: #edf4ff;
-    color: var(--color1);
+    background: #eff6ff;
+    color: #2563eb;
     border-radius: 20px;
     font-size: 11px;
     font-weight: 800;
@@ -377,15 +385,16 @@
 }
 
 .tabla-usuarios thead th {
-    padding: 16px 13px;
-    background: var(--color1);
-    color: var(--blanco);
+    padding: 15px 13px;
+    background: #f8faff;
+    color: #748197;
     font-size: 10px;
     font-weight: 800;
     text-transform: uppercase;
-    letter-spacing: 0.5px;
+    letter-spacing: .5px;
     white-space: nowrap;
     border: none;
+    border-bottom: 1px solid #e8edf5;
 }
 
 .tabla-usuarios thead th:first-child {
@@ -398,33 +407,35 @@
 
 .tabla-usuarios tbody td {
     padding: 16px 13px;
-    color: var(--gris-800);
+    color: #243247;
     font-size: 12px;
     vertical-align: middle;
-    border-bottom: 1px solid var(--gris-200);
+    border-bottom: 1px solid #edf0f5;
 }
 
 .tabla-usuarios tbody tr {
-    background: var(--blanco);
-    transition: var(--transition);
+    background: #fff;
+    transition: .2s ease;
 }
 
 .tabla-usuarios tbody tr:nth-child(even) {
-    background: var(--gris-50);
+    background: #fcfdff;
 }
 
 .tabla-usuarios tbody tr:hover {
-    background: #eaf0fa;
+    background: #fbfcff;
 }
 
 .tabla-usuarios tbody tr:last-child td {
     border-bottom: none;
 }
 
-/* IDENTIDAD DEL USUARIO */
+/* =====================================================
+   IDENTIDAD DEL USUARIO
+===================================================== */
 
 .id-usuario {
-    color: var(--color2);
+    color: #2563eb;
     font-weight: 800;
     font-size: 12px;
 }
@@ -443,23 +454,23 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    background: var(--color-primary);
-    color: var(--blanco);
-    border-radius: 12px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 11px;
     font-size: 15px;
     font-weight: 800;
 }
 
 .usuario-identidad strong {
     display: block;
-    color: var(--gris-800);
+    color: #243247;
     font-size: 12px;
     font-weight: 800;
 }
 
 .usuario-identidad small {
     display: block;
-    color: var(--gris-600);
+    color: #718096;
     font-size: 10px;
     margin-top: 3px;
 }
@@ -472,24 +483,28 @@
 }
 
 .dato-usuario i {
-    color: var(--color3);
+    color: #8795a9;
     font-size: 14px;
 }
 
-/* ROL */
+/* =====================================================
+   ROL
+===================================================== */
 
 .rol-usuario {
     display: inline-block;
     padding: 7px 12px;
-    background: #eaf0fa;
-    color: var(--color1);
+    background: #eff6ff;
+    color: #2563eb;
     border-radius: 20px;
     font-size: 10px;
     font-weight: 800;
     white-space: nowrap;
 }
 
-/* ESTADO */
+/* =====================================================
+   ESTADO
+===================================================== */
 
 .estado-usuario {
     display: inline-flex;
@@ -509,16 +524,16 @@
 }
 
 .estado-usuario.activo {
-    background: #e3f5eb;
-    color: #218653;
+    background: #ecfdf5;
+    color: #059669;
 }
 
 .estado-usuario.activo span {
-    background: #218653;
+    background: #059669;
 }
 
 .estado-usuario.inactivo {
-    background: #eef2f8;
+    background: #f1f5f9;
     color: #64748b;
 }
 
@@ -526,7 +541,9 @@
     background: #64748b;
 }
 
-/* ACCIONES */
+/* =====================================================
+   ACCIONES
+===================================================== */
 
 .acciones-usuario {
     display: flex;
@@ -546,36 +563,40 @@
     justify-content: center;
     border-radius: 9px;
     cursor: pointer;
-    transition: var(--transition);
+    transition: .22s ease;
 }
 
 .btn-accion.editar {
-    background: #edf4ff;
-    border: 1px solid #d8e5fa;
-    color: var(--color1);
+    background: #eff6ff;
+    border: 1px solid #dbeafe;
+    color: #2563eb;
 }
 
 .btn-accion.editar:hover {
-    background: var(--color1);
-    color: var(--blanco);
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
 }
 
 .btn-accion.eliminar {
-    background: #fff0f0;
-    border: 1px solid #f7d9d9;
-    color: #d34a4a;
+    background: #fef2f2;
+    border: 1px solid #fee2e2;
+    color: #dc2626;
 }
 
 .btn-accion.eliminar:hover {
-    background: #d34a4a;
-    color: var(--blanco);
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
 }
 
 .btn-accion:hover {
     transform: translateY(-2px);
 }
 
-/* TABLA VACÍA */
+/* =====================================================
+   TABLA VACÍA
+===================================================== */
 
 .tabla-vacia {
     text-align: center;
@@ -584,267 +605,49 @@
 
 .tabla-vacia > i {
     font-size: 40px;
-    color: var(--color4);
+    color: #a0aec0;
 }
 
 .tabla-vacia h6 {
     margin-top: 13px;
-    color: var(--gris-800);
+    color: #243247;
     font-weight: 800;
 }
 
 .tabla-vacia p {
-    color: var(--gris-600);
+    color: #718096;
     font-size: 12px;
     margin: 0;
 }
 
-/* MODALES */
-
-.modal-usuario {
-    border: none;
-    border-radius: 17px;
-    overflow: hidden;
-    box-shadow: 0 18px 50px rgba(26, 36, 51, 0.18);
-}
-
-.modal-usuario .modal-header {
-    background: var(--color-primary);
-    color: var(--blanco);
-    padding: 22px 25px;
-    border: none;
-}
-
-.modal-usuario .modal-title {
-    font-size: 17px;
-    font-weight: 800;
-}
-
-.modal-usuario .modal-header small {
-    display: block;
-    margin-top: 5px;
-    color: #e0eaff;
-    font-size: 11px;
-}
-
-.modal-usuario .btn-close {
-    filter: brightness(0) invert(1);
-    opacity: 0.9;
-}
-
-.modal-usuario .modal-body {
-    padding: 27px;
-    background: var(--blanco);
-}
-
-.modal-usuario .form-control,
-.modal-usuario .form-select {
-    min-height: 45px;
-    border: 1px solid var(--gris-200);
-    border-radius: 9px;
-    background: var(--gris-50);
-    color: var(--gris-800);
-    font-size: 12px;
-    transition: var(--transition);
-}
-
-.modal-usuario .form-control:focus,
-.modal-usuario .form-select:focus {
-    background: var(--blanco);
-    border-color: var(--color3);
-    box-shadow: 0 0 0 3px rgba(100, 133, 189, 0.14);
-}
-
-.modal-usuario .modal-footer {
-    padding: 17px 25px;
-    background: var(--gris-50);
-    border-top: 1px solid var(--gris-200);
-}
-
-.modal-usuario .btn-cancelar {
-    padding: 10px 17px;
-    background: var(--gris-100);
-    border: 1px solid var(--gris-200);
-    color: var(--gris-600);
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-.modal-usuario .btn-cancelar:hover {
-    background: var(--gris-200);
-    color: var(--gris-800);
-}
-
-.modal-usuario .modal-footer .btn-primary {
-    padding: 10px 17px;
-    border-radius: 9px;
-    font-size: 12px;
-    font-weight: 700;
-}
-
-/* ALERTAS */
+/* =====================================================
+   ALERTAS
+===================================================== */
 
 .usuarios-page .alert {
-    border: none;
+    border: 1px solid #e8edf5;
     border-radius: 10px;
     font-size: 13px;
-    box-shadow: var(--shadow);
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
 }
 
-/* RESPONSIVE */
+/* =====================================================
+   RESPONSIVE
+===================================================== */
 
-@media (max-width: 992px) {
+@media (max-width: 1100px) {
     .usuarios-page {
-        padding: 20px;
+        padding: 22px;
     }
 
     .usuario-card {
-        padding: 17px;
+        padding: 18px;
     }
-}
-
-.usuarios-page .page-heading h2,
-.usuarios-page .tabla-usuarios-encabezado h5,
-.usuario-card h3,
-.usuario-identidad strong,
-.tabla-vacia h6 {
-    color: var(--color-text);
-}
-
-.usuarios-etiqueta,
-.filtros-icono,
-.filtros-etiqueta,
-.contador-usuarios,
-.id-usuario,
-.rol-usuario,
-.usuario-avatar,
-.icono-azul,
-.icono-verde,
-.icono-gris {
-    color: var(--color-text);
-    background: var(--color-background);
-}
-
-.usuario-avatar {
-    background: var(--color-primary);
-    color: var(--color-surface);
-}
-
-.usuario-card,
-.filtros-usuarios,
-.tabla-usuarios-contenedor {
-    background: var(--color-surface);
-    border-color: var(--color-border);
-    box-shadow: var(--shadow-sm);
-}
-
-.usuario-card:hover {
-    box-shadow: var(--shadow);
-}
-
-.usuarios-page .form-control,
-.usuarios-page .form-select,
-.modal-usuario .form-control,
-.modal-usuario .form-select {
-    color: var(--color-text);
-    background: var(--color-surface);
-    border-color: var(--color-border);
-}
-
-.usuarios-page .form-control:focus,
-.usuarios-page .form-select:focus,
-.modal-usuario .form-control:focus,
-.modal-usuario .form-select:focus {
-    border-color: var(--color-primary);
-    box-shadow: var(--focus-ring);
-}
-
-.filtros-header,
-.filtros-footer,
-.tabla-usuarios thead th,
-.tabla-usuarios tbody td {
-    border-color: var(--color-border);
-}
-
-.tabla-usuarios thead th {
-    color: var(--color-surface);
-    background: var(--color-primary);
-}
-
-.tabla-usuarios tbody td,
-.usuario-identidad small,
-.dato-usuario i,
-.tabla-vacia p {
-    color: var(--color-text);
-}
-
-.tabla-usuarios tbody tr:nth-child(even),
-.tabla-usuarios tbody tr:hover {
-    background: var(--color-background);
-}
-
-.estado-usuario.activo,
-.estado-usuario.inactivo {
-    color: var(--color-text);
-    background: var(--gris-100);
-}
-
-.estado-usuario.activo span,
-.estado-usuario.inactivo span {
-    background: var(--color-secondary);
-}
-
-.btn-accion.editar {
-    color: var(--color-text);
-    background: var(--color-background);
-    border-color: var(--color-border);
-}
-
-.btn-accion.editar:hover {
-    color: var(--color-surface);
-    background: var(--color-primary);
-}
-
-.btn-accion.eliminar {
-    color: var(--color-danger);
-    background: #fff0f0;
-    border-color: #e7a5a5;
-}
-
-.btn-accion.eliminar:hover {
-    color: var(--color-surface);
-    background: var(--color-danger);
-}
-
-.modal-usuario .modal-header {
-    color: var(--color-surface);
-    background: var(--color-primary);
-}
-
-.modal-usuario .modal-header small {
-    color: var(--gris-100);
-}
-
-.modal-usuario .modal-footer {
-    background: var(--color-background);
-    border-color: var(--color-border);
-}
-
-.modal-usuario .btn-cancelar {
-    color: var(--color-secondary);
-    background: var(--color-surface);
-    border-color: var(--color-border);
-}
-
-.modal-usuario .btn-cancelar:hover {
-    color: var(--color-text);
-    background: var(--gris-100);
 }
 
 @media (max-width: 768px) {
     .usuarios-page {
-        padding: 15px 12px;
+        padding: 18px 14px;
     }
 
     .usuarios-page .page-heading {
@@ -861,7 +664,7 @@
     }
 
     .filtros-usuarios {
-        padding: 17px;
+        padding: 18px;
     }
 
     .tabla-usuarios-contenedor {
@@ -882,9 +685,6 @@
         flex: 1;
     }
 
-    .modal-usuario .modal-body {
-        padding: 18px;
-    }
 }
 
 @media (max-width: 576px) {
@@ -910,11 +710,4 @@
         width: 100%;
     }
 
-    .modal-usuario .modal-footer {
-        flex-direction: column;
-    }
-
-    .modal-usuario .modal-footer .btn {
-        width: 100%;
-    }
 }

@@ -1,4 +1,3 @@
-
 <?php
 
 if (!defined('RS_ROOT')) {
@@ -42,6 +41,7 @@ if (!defined('RS_DB_HOST')) {
 if (session_status() !== PHP_SESSION_ACTIVE) {
     ini_set('session.use_strict_mode', '1');
     ini_set('session.use_only_cookies', '1');
+    ini_set('session.gc_maxlifetime', '28800'); // 8 h: evita que la sesión expire con el formulario abierto
     session_set_cookie_params([
         'lifetime' => 0,
         'path' => RS_BASE,

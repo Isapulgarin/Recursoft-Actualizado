@@ -1,81 +1,113 @@
+
+/* =====================================================
+   RECURSOFT - MÓDULO DE EMPLEADOS
+   Diseño unificado con Devoluciones y Recursos
+===================================================== */
+
+/* GENERAL */
+
 .empleados-page {
     padding: 28px;
+    background: #f5f7fb;
     color: #243247;
+    font-family: "Inter", "Segoe UI", sans-serif;
 }
 
-.page-heading {
+/* ENCABEZADO */
+
+.empleados-page .page-heading {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    gap: 20px;
-    margin: 15px 0 28px;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 0 0 28px;
 }
 
 .empleados-etiqueta {
     display: inline-flex;
     align-items: center;
     gap: 7px;
-    color: #2563eb;
+    padding: 7px 12px;
     background: #eff6ff;
-    padding: 7px 13px;
+    color: #2563eb;
     border-radius: 20px;
-    font-size: 11px;
-    font-weight: 700;
-    letter-spacing: .5px;
-}
-
-.page-heading h2 {
-    margin-top: 12px;
-    margin-bottom: 5px;
-    font-size: 26px;
-    font-weight: 750;
-    color: #17375e;
-}
-
-.page-heading p {
-    color: #718096;
-    margin: 0;
-    font-size: 14px;
-}
-
-.btn-registrar {
-    border: none;
-    border-radius: 9px;
-    padding: 11px 18px;
-    background: #2563eb;
-    font-weight: 600;
-    box-shadow: 0 4px 12px rgba(37, 99, 235, .18);
-}
-
-.btn-registrar:hover {
-    background: #1d4ed8;
-    transform: translateY(-1px);
-}
-
-.resumen-empleados {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: .8px;
     margin-bottom: 12px;
 }
 
+.empleados-page .page-heading h2 {
+    color: #17375e;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0 0 7px;
+    letter-spacing: -.5px;
+}
+
+.empleados-page .page-heading p {
+    color: #718096;
+    margin: 0;
+    font-size: 13px;
+}
+
+.empleados-page .btn-registrar {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    padding: 12px 19px;
+    background: #2563eb;
+    color: #fff;
+    border: 1px solid #2563eb;
+    border-radius: 9px;
+    font-size: 13px;
+    font-weight: 700;
+    box-shadow: 0 3px 10px rgba(37, 99, 235, .12);
+    transition: .22s ease;
+}
+
+.empleados-page .btn-registrar:hover {
+    background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+    transform: translateY(-1px);
+}
+
+/* TARJETAS RESUMEN */
+
+.resumen-empleados {
+    margin-bottom: 15px;
+}
+
 .empleado-card {
-    background: #fff;
-    border: 1px solid #e8edf4;
-    border-radius: 13px;
-    padding: 20px;
     display: flex;
     align-items: center;
-    gap: 16px;
-    min-height: 105px;
-    box-shadow: 0 3px 12px rgba(23, 55, 94, .04);
+    gap: 17px;
+    min-height: 112px;
+    padding: 22px;
+    background: #fff;
+    border: 1px solid #e8edf5;
+    border-radius: 13px;
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
+    transition: .22s ease;
+}
+
+.empleado-card:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 25px rgba(20, 40, 70, .08);
 }
 
 .empleado-card-icono {
-    width: 48px;
-    height: 48px;
-    border-radius: 12px;
+    width: 53px;
+    height: 53px;
+    min-width: 53px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 21px;
+    border-radius: 14px;
+    font-size: 23px;
 }
 
 .icono-azul {
@@ -84,38 +116,42 @@
 }
 
 .icono-verde {
-    background: #eafaf1;
-    color: #16a34a;
+    background: #ecfdf5;
+    color: #059669;
 }
 
 .icono-gris {
-    background: #f1f3f6;
+    background: #f1f5f9;
     color: #64748b;
 }
 
 .empleado-card span {
+    display: block;
     color: #718096;
     font-size: 13px;
+    margin-bottom: 5px;
 }
 
 .empleado-card h3 {
     color: #17375e;
-    font-size: 25px;
-    font-weight: 750;
-    margin: 3px 0 0;
+    font-size: 26px;
+    font-weight: 800;
+    margin: 0;
 }
+
+/* FILTROS Y TABLA */
 
 .filtros-empleados,
 .tabla-empleados-contenedor {
     background: #fff;
-    border: 1px solid #e8edf4;
+    border: 1px solid #e8edf5;
     border-radius: 13px;
     margin-bottom: 22px;
-    box-shadow: 0 3px 12px rgba(23, 55, 94, .04);
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
 }
 
 .filtros-empleados {
-    padding: 22px;
+    padding: 24px;
 }
 
 .filtros-header,
@@ -123,6 +159,7 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 15px;
     margin-bottom: 22px;
 }
@@ -130,51 +167,52 @@
 .filtros-titulo {
     display: flex;
     align-items: center;
-    gap: 12px;
+    gap: 13px;
 }
 
 .filtros-icono {
-    width: 42px;
-    height: 42px;
-    border-radius: 10px;
-    background: #eff6ff;
-    color: #2563eb;
+    width: 46px;
+    height: 46px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-size: 19px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 12px;
+    font-size: 20px;
 }
 
 .filtros-titulo h5,
 .tabla-empleados-encabezado h5 {
-    margin: 0 0 4px;
+    margin: 0 0 5px;
     color: #17375e;
-    font-size: 16px;
-    font-weight: 700;
+    font-size: 15px;
+    font-weight: 800;
 }
 
 .filtros-titulo p,
 .tabla-empleados-encabezado p {
     margin: 0;
-    color: #8793a3;
+    color: #718096;
     font-size: 12px;
 }
 
 .filtros-etiqueta {
-    color: #2563eb;
+    padding: 7px 12px;
     background: #eff6ff;
-    padding: 6px 12px;
+    color: #2563eb;
     border-radius: 20px;
-    font-size: 10px;
-    font-weight: 700;
+    font-size: 11px;
+    font-weight: 800;
 }
 
-.form-filtros .form-label,
-.modal-empleado .form-label {
-    color: #40516a;
-    font-size: 13px;
-    font-weight: 600;
-    margin-bottom: 7px;
+/* CAMPOS DE FILTROS */
+
+.empleados-page .form-label {
+    color: #34445d;
+    font-size: 12px;
+    font-weight: 700;
+    margin-bottom: 9px;
 }
 
 .buscador-input,
@@ -185,88 +223,116 @@
 .buscador-input > i,
 .filtro-select > i {
     position: absolute;
-    left: 13px;
+    left: 14px;
     top: 50%;
     transform: translateY(-50%);
-    color: #8a98aa;
+    color: #8795a9;
+    font-size: 15px;
     z-index: 2;
+    pointer-events: none;
 }
 
 .buscador-input .form-control,
 .filtro-select .form-select {
-    min-height: 43px;
-    padding-left: 38px;
-    border: 1px solid #dfe6ef;
-    border-radius: 8px;
-    font-size: 13px;
+    height: 46px;
+    padding-left: 41px;
+    border: 1px solid #e1e7ef;
+    border-radius: 9px;
+    background: #f9fbfe;
+    color: #243247;
+    font-size: 12px;
     box-shadow: none;
+    transition: .22s ease;
 }
 
 .buscador-input .form-control:focus,
-.filtro-select .form-select:focus,
-.modal-empleado .form-control:focus,
-.modal-empleado .form-select:focus {
+.filtro-select .form-select:focus {
+    background: #fff;
     border-color: #2563eb;
-    box-shadow: 0 0 0 3px rgba(37, 99, 235, .10);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, .09);
 }
+
+.buscador-input .form-control::placeholder {
+    color: #a0aabd;
+}
+
+.filtro-select .form-select {
+    cursor: pointer;
+}
+
+/* PIE DE FILTROS */
 
 .filtros-footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
+    flex-wrap: wrap;
     gap: 15px;
-    margin-top: 22px;
-    padding-top: 17px;
+    margin-top: 23px;
+    padding-top: 18px;
     border-top: 1px solid #edf0f5;
 }
 
 .filtros-info {
-    color: #8793a3;
-    font-size: 12px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: #718096;
+    font-size: 11px;
 }
 
 .filtros-info i {
     color: #2563eb;
-    margin-right: 5px;
+    font-size: 15px;
 }
 
 .filtros-botones {
     display: flex;
+    align-items: center;
     gap: 10px;
 }
 
 .btn-limpiar-filtros,
 .btn-aplicar-filtros {
+    min-height: 40px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
-    padding: 9px 15px;
-    border-radius: 8px;
+    gap: 8px;
+    padding: 0 17px;
+    border-radius: 9px;
     font-size: 12px;
-    font-weight: 600;
+    font-weight: 700;
     text-decoration: none;
-    border: none;
+    transition: .22s ease;
+    cursor: pointer;
 }
 
 .btn-limpiar-filtros {
-    background: #f1f4f8;
+    background: #f8fafc;
     color: #64748b;
+    border: 1px solid #e1e7ef;
 }
 
 .btn-limpiar-filtros:hover {
-    background: #e5eaf1;
-    color: #334155;
+    background: #edf2f7;
+    color: #243247;
 }
 
 .btn-aplicar-filtros {
     background: #2563eb;
     color: #fff;
+    border: 1px solid #2563eb;
 }
 
 .btn-aplicar-filtros:hover {
     background: #1d4ed8;
+    border-color: #1d4ed8;
+    color: #fff;
+    transform: translateY(-1px);
 }
+
+/* TABLA DE EMPLEADOS */
 
 .tabla-empleados-contenedor {
     overflow: hidden;
@@ -274,16 +340,19 @@
 
 .tabla-empleados-encabezado {
     padding: 22px 22px 0;
-    margin-bottom: 17px;
+    margin-bottom: 22px;
 }
 
 .contador-empleados {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 8px 13px;
     background: #eff6ff;
     color: #2563eb;
-    padding: 7px 12px;
     border-radius: 20px;
     font-size: 11px;
-    font-weight: 700;
+    font-weight: 800;
     white-space: nowrap;
 }
 
@@ -291,131 +360,165 @@
     margin-bottom: 0;
     vertical-align: middle;
     min-width: 950px;
+    border-collapse: separate;
+    border-spacing: 0;
 }
 
 .tabla-empleados thead th {
-    background: #f7f9fc;
-    color: #64748b;
-    border-bottom: 1px solid #e8edf4;
-    padding: 14px 13px;
-    font-size: 11px;
-    font-weight: 700;
+    padding: 15px 13px;
+    background: #f8faff;
+    color: #748197;
+    border: none;
+    border-bottom: 1px solid #e8edf5;
+    font-size: 10px;
+    font-weight: 800;
     text-transform: uppercase;
+    letter-spacing: .5px;
     white-space: nowrap;
 }
 
 .tabla-empleados tbody td {
-    padding: 15px 13px;
-    color: #526176;
+    padding: 16px 13px;
+    color: #243247;
     font-size: 12px;
+    vertical-align: middle;
     border-bottom: 1px solid #edf0f5;
 }
 
-.tabla-empleados tbody tr:hover {
-    background: #fafcff;
+.tabla-empleados tbody tr {
+    background: #fff;
+    transition: .2s ease;
 }
 
+.tabla-empleados tbody tr:nth-child(even) {
+    background: #fcfdff;
+}
+
+.tabla-empleados tbody tr:hover {
+    background: #fbfcff;
+}
+
+.tabla-empleados tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* IDENTIFICACIÓN DEL EMPLEADO */
+
 .id-empleado {
-    color: #2563eb;
+    display: inline-block;
+    padding: 6px 10px;
     background: #eff6ff;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-weight: 700;
+    color: #2563eb;
+    border-radius: 7px;
+    font-weight: 800;
     font-size: 11px;
 }
 
 .empleado-identidad {
     display: flex;
     align-items: center;
-    gap: 10px;
+    gap: 11px;
     min-width: 170px;
 }
 
 .empleado-avatar {
-    width: 36px;
-    height: 36px;
-    background: #e8efff;
-    color: #2563eb;
-    border-radius: 50%;
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
     display: flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 11px;
+    font-weight: 800;
     font-size: 14px;
-    flex-shrink: 0;
 }
 
 .empleado-identidad strong {
     display: block;
-    color: #26374d;
+    color: #243247;
     font-size: 12px;
+    font-weight: 800;
 }
 
 .empleado-identidad small {
     display: block;
-    color: #98a3b2;
+    color: #718096;
     font-size: 10px;
     margin-top: 3px;
 }
 
+/* CARGO */
+
 .cargo-empleado {
-    background: #f0f5ff;
-    color: #315b9b;
-    padding: 5px 9px;
-    border-radius: 6px;
-    font-size: 11px;
-    font-weight: 600;
+    display: inline-block;
+    padding: 7px 11px;
+    background: #eff6ff;
+    color: #2563eb;
+    border-radius: 20px;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
 }
+
+/* DATOS */
 
 .dato-empleado {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
+    gap: 7px;
     white-space: nowrap;
 }
 
 .dato-empleado i {
-    color: #8b9bb0;
+    color: #8795a9;
+    font-size: 14px;
 }
+
+/* ESTADOS */
 
 .estado-empleado {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    padding: 6px 10px;
+    gap: 7px;
+    padding: 7px 11px;
     border-radius: 20px;
     font-size: 10px;
-    font-weight: 700;
+    font-weight: 800;
+    white-space: nowrap;
 }
 
 .estado-empleado > span {
-    width: 6px;
-    height: 6px;
+    width: 7px;
+    height: 7px;
     border-radius: 50%;
 }
 
 .estado-empleado.activo {
-    background: #eafaf1;
-    color: #15803d;
+    background: #ecfdf5;
+    color: #059669;
 }
 
 .estado-empleado.activo > span {
-    background: #16a34a;
+    background: #059669;
 }
 
 .estado-empleado.inactivo {
-    background: #f1f3f6;
+    background: #f1f5f9;
     color: #64748b;
 }
 
 .estado-empleado.inactivo > span {
-    background: #94a3b8;
+    background: #64748b;
 }
+
+/* ACCIONES */
 
 .acciones-empleado {
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
 }
 
 .acciones-empleado form {
@@ -423,43 +526,59 @@
 }
 
 .btn-accion {
-    width: 32px;
-    height: 32px;
-    border: none;
-    border-radius: 7px;
+    width: 35px;
+    height: 35px;
     display: flex;
     align-items: center;
     justify-content: center;
+    border: 1px solid transparent;
+    border-radius: 9px;
     font-size: 14px;
-    transition: .2s;
+    cursor: pointer;
+    transition: .22s ease;
 }
 
 .btn-accion.editar {
     background: #eff6ff;
+    border-color: #dbeafe;
     color: #2563eb;
 }
 
 .btn-accion.editar:hover {
-    background: #dbeafe;
+    background: #2563eb;
+    border-color: #2563eb;
+    color: #fff;
 }
 
 .btn-accion.desactivar {
-    background: #fff1f2;
-    color: #e11d48;
+    background: #fef2f2;
+    border-color: #fee2e2;
+    color: #dc2626;
 }
 
 .btn-accion.desactivar:hover {
-    background: #ffe4e6;
+    background: #dc2626;
+    border-color: #dc2626;
+    color: #fff;
 }
 
 .btn-accion.activar {
-    background: #eafaf1;
-    color: #16a34a;
+    background: #ecfdf5;
+    border-color: #d1fae5;
+    color: #059669;
 }
 
 .btn-accion.activar:hover {
-    background: #dcfce7;
+    background: #059669;
+    border-color: #059669;
+    color: #fff;
 }
+
+.btn-accion:hover {
+    transform: translateY(-2px);
+}
+
+/* TABLA VACÍA */
 
 .tabla-vacia {
     text-align: center;
@@ -467,105 +586,67 @@
 }
 
 .tabla-vacia > i {
-    font-size: 38px;
-    color: #b8c6d8;
+    font-size: 40px;
+    color: #a0aec0;
 }
 
 .tabla-vacia h6 {
-    margin-top: 12px;
-    color: #40516a;
-    font-weight: 700;
+    margin-top: 13px;
+    color: #243247;
+    font-weight: 800;
 }
 
 .tabla-vacia p {
-    color: #94a0af;
+    color: #718096;
     font-size: 12px;
-    margin-bottom: 0;
+    margin: 0;
 }
 
-.modal-empleado {
-    border: none;
-    border-radius: 14px;
-    overflow: hidden;
-}
+/* ALERTAS */
 
-.modal-empleado .modal-header {
-    background: #f7f9fc;
-    border-bottom: 1px solid #e8edf4;
-    padding: 20px 24px;
-}
-
-.modal-empleado .modal-title {
-    color: #17375e;
-    font-weight: 750;
-    font-size: 18px;
-}
-
-.modal-empleado .modal-header small {
-    color: #8793a3;
-    font-size: 12px;
-}
-
-.modal-empleado .modal-body {
-    padding: 24px;
-}
-
-.modal-empleado .form-control,
-.modal-empleado .form-select {
-    min-height: 43px;
-    border: 1px solid #dfe6ef;
-    border-radius: 8px;
+.empleados-page .alert {
+    border: 1px solid #e8edf5;
+    border-radius: 10px;
     font-size: 13px;
+    box-shadow: 0 3px 12px rgba(20, 40, 70, .035);
 }
 
-.modal-empleado .modal-footer {
-    padding: 16px 24px;
-    border-top: 1px solid #edf0f5;
-}
+/* RESPONSIVE */
 
-.btn-cancelar {
-    background: #f1f4f8;
-    color: #64748b;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 16px;
-    font-size: 13px;
-    font-weight: 600;
-}
+@media (max-width: 1100px) {
+    .empleados-page {
+        padding: 22px;
+    }
 
-.btn-cancelar:hover {
-    background: #e5eaf1;
-}
-
-.modal-empleado .modal-footer .btn-primary {
-    background: #2563eb;
-    border: none;
-    border-radius: 8px;
-    padding: 9px 16px;
-    font-size: 13px;
-    font-weight: 600;
+    .empleado-card {
+        padding: 18px;
+    }
 }
 
 @media (max-width: 768px) {
     .empleados-page {
-        padding: 18px 12px;
+        padding: 18px 14px;
     }
 
-    .page-heading {
+    .empleados-page .page-heading {
         align-items: flex-start;
         flex-direction: column;
     }
 
-    .page-heading h2 {
+    .empleados-page .page-heading h2 {
         font-size: 22px;
     }
 
-    .btn-registrar {
+    .empleados-page .btn-registrar {
         width: 100%;
     }
 
+    .filtros-empleados {
+        padding: 18px;
+    }
+
     .filtros-footer {
-        align-items: flex-start;
+        align-items: stretch;
         flex-direction: column;
     }
 
@@ -573,156 +654,36 @@
         width: 100%;
     }
 
-    .filtros-botones a,
-    .filtros-botones button {
+    .btn-limpiar-filtros,
+    .btn-aplicar-filtros {
         flex: 1;
     }
 
     .tabla-empleados-encabezado {
         align-items: flex-start;
         flex-direction: column;
+        padding: 18px 18px 0;
     }
+
 }
 
-.empleados-page {
-    color: var(--color-text);
-}
+@media (max-width: 576px) {
+    .filtros-header {
+        align-items: flex-start;
+    }
 
-.empleados-page .page-heading h2,
-.empleados-page .filtros-titulo h5,
-.empleados-page .tabla-empleados-encabezado h5,
-.empleados-page .empleado-card h3,
-.empleados-page .empleado-identidad strong {
-    color: var(--color-text);
-}
+    .filtros-etiqueta {
+        display: none;
+    }
 
-.empleados-etiqueta,
-.filtros-etiqueta,
-.filtros-icono,
-.empleado-card-icono,
-.id-empleado,
-.empleado-avatar,
-.cargo-empleado {
-    color: var(--color-text);
-    background: var(--color-background);
-}
+    .filtros-botones {
+        flex-direction: column;
+    }
 
-.btn-registrar,
-.btn-aplicar-filtros,
-.modal-empleado .modal-footer .btn-primary {
-    color: var(--color-surface);
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-    box-shadow: var(--shadow-sm);
-}
+    .btn-limpiar-filtros,
+    .btn-aplicar-filtros {
+        width: 100%;
+    }
 
-.btn-registrar:hover,
-.btn-aplicar-filtros:hover,
-.modal-empleado .modal-footer .btn-primary:hover {
-    color: var(--color-surface);
-    background: var(--color-secondary);
-    border-color: var(--color-secondary);
 }
-
-.empleado-card,
-.filtros-empleados,
-.tabla-empleados-contenedor {
-    background: var(--color-surface);
-    border-color: var(--color-border);
-    box-shadow: var(--shadow-sm);
-}
-
-.empleados-page .filtros-titulo p,
-.empleados-page .tabla-empleados-encabezado p,
-.empleados-page .empleado-card span,
-.empleados-page .empleado-identidad small,
-.empleados-page .dato-empleado i,
-.empleados-page .tabla-vacia p {
-    color: var(--color-muted);
-}
-
-.empleados-page .form-control,
-.empleados-page .form-select {
-    border-color: var(--color-border);
-    color: var(--color-text);
-    background-color: var(--color-surface);
-}
-
-.empleados-page .form-control:focus,
-.empleados-page .form-select:focus {
-    border-color: var(--color-primary);
-    box-shadow: var(--focus-ring);
-}
-
-.empleados-page .filtros-footer,
-.empleados-page .modal-empleado .modal-footer {
-    border-color: var(--color-border);
-}
-
-.btn-limpiar-filtros,
-.btn-cancelar {
-    color: var(--color-secondary);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-}
-
-.btn-limpiar-filtros:hover,
-.btn-cancelar:hover {
-    color: var(--color-text);
-    background: var(--color-background);
-}
-
-.tabla-empleados thead th {
-    color: var(--color-surface);
-    background: var(--color-primary);
-    border-color: var(--color-primary);
-}
-
-.tabla-empleados tbody td {
-    color: var(--color-text);
-    border-color: var(--color-border);
-}
-
-.tabla-empleados tbody tr:hover {
-    background: var(--color-background);
-}
-
-.estado-empleado.activo,
-.estado-empleado.inactivo {
-    color: var(--color-text);
-    background: var(--gris-100);
-}
-
-.estado-empleado.activo > span,
-.estado-empleado.inactivo > span {
-    background: var(--color-secondary);
-}
-
-.btn-accion.editar,
-.btn-accion.activar {
-    color: var(--color-text);
-    background: var(--color-background);
-}
-
-.btn-accion.editar:hover,
-.btn-accion.activar:hover {
-    background: var(--color-border);
-}
-
-.btn-accion.desactivar {
-    color: var(--color-danger);
-    background: #fff0f0;
-}
-
-.btn-accion.desactivar:hover {
-    background: #ffe0e0;
-}
-
-.modal-empleado .modal-header {
-    background: var(--color-background);
-    border-color: var(--color-border);
-}
-
-.modal-empleado .modal-title {
-    color: var(--color-text);
-}
+    

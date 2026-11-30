@@ -1,21 +1,14 @@
-
 <?php
-/**
- * RecurSoft - Gestión de recursos.
- */
 
-// 1. Autenticación antes de generar HTML.
 require_once __DIR__ . '/../includes/auth.php';
 
 rs_requiere_admin();
 
-// 2. Configuración de la página.
 $pageTitle = 'Recursos';
 $dashboardType = 'AD';
 $activePage = 'recursos';
 
-// auth.php ya carga conexion.php.
-$conexion = rs_pdo();
+require_once __DIR__ . '/../config/conexion.php';
 
 $mensaje = $_GET['mensaje'] ?? '';
 $buscar = trim($_GET['buscar'] ?? '');
@@ -25,13 +18,6 @@ $disponibilidadFiltro = $_GET['disponibilidad'] ?? '';
 
 $recursos = [];
 $categorias = [];
-$estadisticas = [
-    'total' => 0,
-    'disponibles' => 0,
-    'prestados' => 0,
-    'mantenimiento' => 0
-];
-
 $errorConsulta = false;
 
 $estadosValidos = ['', 'Bueno', 'Regular', 'Dañado'];
@@ -52,28 +38,12 @@ if (!in_array($disponibilidadFiltro, $disponibilidadesValidas, true)) {
     $disponibilidadFiltro = '';
 }
 
-if (
-    $categoriaFiltro !== '' &&
-    !ctype_digit((string) $categoriaFiltro)
-) {
+if ($categoriaFiltro !== '' && !ctype_digit((string) $categoriaFiltro)) {
     $categoriaFiltro = '';
-}
-
-/**
- * Escapar valores para mostrarlos en HTML.
- */
-function h($valor): string
-{
-    return htmlspecialchars(
-        (string) ($valor ?? ''),
-        ENT_QUOTES,
-        'UTF-8'
-    );
 }
 
 try {
 
-    // CONSULTA DE RECURSOS CON FILTROS.
     $sql = "
         SELECT
             r.id_recurso,
@@ -91,12 +61,9 @@ try {
             r.fecha_registro,
             r.fecha_adquisicion,
             c.nombre_categoria
-
         FROM recurso r
-
         LEFT JOIN categoria_recurso c
             ON r.id_categoria = c.id_categoria
-
         WHERE 1 = 1
     ";
 
@@ -111,7 +78,6 @@ try {
                 OR r.serial LIKE :serial
                 OR r.marca LIKE :marca
                 OR r.modelo LIKE :modelo
-                OR r.descripcion LIKE :descripcion
             )
         ";
 
@@ -122,7 +88,6 @@ try {
         $parametros[':serial'] = $termino;
         $parametros[':marca'] = $termino;
         $parametros[':modelo'] = $termino;
-        $parametros[':descripcion'] = $termino;
     }
 
     if ($categoriaFiltro !== '') {
@@ -147,12 +112,8 @@ try {
 
     $recursos = $consulta->fetchAll(PDO::FETCH_ASSOC);
 
-
-    // CONSULTAR CATEGORÍAS.
     $consultaCategorias = $conexion->prepare("
-        SELECT
-            id_categoria,
-            nombre_categoria
+        SELECT id_categoria, nombre_categoria
         FROM categoria_recurso
         ORDER BY nombre_categoria ASC
     ");
@@ -161,58 +122,12 @@ try {
 
     $categorias = $consultaCategorias->fetchAll(PDO::FETCH_ASSOC);
 
-
-    // ESTADÍSTICAS GENERALES SIN APLICAR FILTROS.
-    $consultaEstadisticas = $conexion->query("
-        SELECT
-            COUNT(*) AS total,
-
-            SUM(
-                CASE
-                    WHEN disponibilidad = 'Disponible' THEN 1
-                    ELSE 0
-                END
-            ) AS disponibles,
-
-            SUM(
-                CASE
-                    WHEN disponibilidad = 'Prestado' THEN 1
-                    ELSE 0
-                END
-            ) AS prestados,
-
-            SUM(
-                CASE
-                    WHEN disponibilidad = 'Mantenimiento' THEN 1
-                    ELSE 0
-                END
-            ) AS mantenimiento
-
-        FROM recurso
-    ");
-
-    $resultadoEstadisticas = $consultaEstadisticas->fetch(PDO::FETCH_ASSOC);
-
-    if ($resultadoEstadisticas) {
-        $estadisticas = [
-            'total' => (int) ($resultadoEstadisticas['total'] ?? 0),
-            'disponibles' => (int) ($resultadoEstadisticas['disponibles'] ?? 0),
-            'prestados' => (int) ($resultadoEstadisticas['prestados'] ?? 0),
-            'mantenimiento' => (int) ($resultadoEstadisticas['mantenimiento'] ?? 0)
-        ];
-    }
-
 } catch (PDOException $e) {
 
-    error_log(
-        'Error al cargar recursos de RecurSoft: ' . $e->getMessage()
-    );
-
+    error_log('Error al cargar recursos: ' . $e->getMessage());
     $errorConsulta = true;
 }
 
-
-// 3. Cargar estructura visual después de las consultas.
 require_once __DIR__ . '/../includes/head.php';
 require_once __DIR__ . '/../includes/slider.php';
 require_once __DIR__ . '/../includes/navbar.php';
@@ -223,8 +138,6 @@ require_once __DIR__ . '/../includes/navbar.php';
 
 <main class="main-content recursos-page">
 
-    <!-- ENCABEZADO -->
-
     <div class="page-heading d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 section-gap">
 
         <div>
@@ -234,7 +147,6 @@ require_once __DIR__ . '/../includes/navbar.php';
             </span>
 
             <h1>Gestión de recursos</h1>
-
             <p>Administra y controla los bienes registrados en RecurSoft.</p>
         </div>
 
@@ -251,90 +163,106 @@ require_once __DIR__ . '/../includes/navbar.php';
 
     </div>
 
-
-    <!-- MENSAJES -->
-
     <?php if ($mensaje !== ''): ?>
 
-        <div class="alert alert-info alert-dismissible fade show">
-            <?= h($mensaje) ?>
+        <div class="alert alert-info alert-dismissible fade show" role="alert">
+
+            <i class="bi bi-info-circle me-2"></i>
+
+            <?= htmlspecialchars($mensaje, ENT_QUOTES, 'UTF-8') ?>
 
             <button
                 type="button"
                 class="btn-close"
                 data-bs-dismiss="alert"
-                aria-label="Cerrar"
             ></button>
+
         </div>
 
     <?php endif; ?>
-
 
     <?php if ($errorConsulta): ?>
 
         <div class="alert alert-danger">
             No fue posible cargar los recursos o las categorías.
-            Revisa la conexión con la base de datos y los nombres de las columnas.
+            Revisa la conexión y los nombres de las columnas.
         </div>
 
     <?php else: ?>
 
-
-        <!-- TARJETAS DE RESUMEN -->
-
         <div class="resumen-recursos">
 
             <div class="resumen-card">
+
                 <div class="resumen-icono azul">
                     <i class="bi bi-box-seam"></i>
                 </div>
 
                 <div>
                     <span>Total de recursos</span>
-                    <strong><?= $estadisticas['total'] ?></strong>
+                    <strong><?= count($recursos) ?></strong>
                 </div>
+
             </div>
 
-
             <div class="resumen-card">
+
                 <div class="resumen-icono verde">
                     <i class="bi bi-check-circle"></i>
                 </div>
 
                 <div>
                     <span>Disponibles</span>
-                    <strong><?= $estadisticas['disponibles'] ?></strong>
+
+                    <strong>
+                        <?= count(array_filter(
+                            $recursos,
+                            fn($r) => $r['disponibilidad'] === 'Disponible'
+                        )) ?>
+                    </strong>
                 </div>
+
             </div>
 
-
             <div class="resumen-card">
+
                 <div class="resumen-icono naranja">
                     <i class="bi bi-arrow-left-right"></i>
                 </div>
 
                 <div>
                     <span>Prestados</span>
-                    <strong><?= $estadisticas['prestados'] ?></strong>
+
+                    <strong>
+                        <?= count(array_filter(
+                            $recursos,
+                            fn($r) => $r['disponibilidad'] === 'Prestado'
+                        )) ?>
+                    </strong>
                 </div>
+
             </div>
 
-
             <div class="resumen-card">
+
                 <div class="resumen-icono rojo">
                     <i class="bi bi-tools"></i>
                 </div>
 
                 <div>
                     <span>En mantenimiento</span>
-                    <strong><?= $estadisticas['mantenimiento'] ?></strong>
+
+                    <strong>
+                        <?= count(array_filter(
+                            $recursos,
+                            fn($r) => $r['disponibilidad'] === 'Mantenimiento'
+                        )) ?>
+                    </strong>
                 </div>
+
             </div>
 
         </div>
-
-
-        <!-- FILTROS -->
 
         <section class="filtros-recursos">
 
@@ -351,18 +279,18 @@ require_once __DIR__ . '/../includes/navbar.php';
 
             </div>
 
-
             <form method="GET" action="recursos.php">
 
                 <div class="row g-3">
 
                     <div class="col-lg-4 col-md-6">
 
-                        <label class="form-label" for="buscarRecurso">
+                        <label for="buscarRecurso" class="form-label">
                             Buscar recurso
                         </label>
 
                         <div class="campo-icono">
+
                             <i class="bi bi-search"></i>
 
                             <input
@@ -371,16 +299,16 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 name="buscar"
                                 type="search"
                                 placeholder="Código, nombre, serial o marca..."
-                                value="<?= h($buscar) ?>"
+                                value="<?= htmlspecialchars($buscar, ENT_QUOTES, 'UTF-8') ?>"
                             >
+
                         </div>
 
                     </div>
 
-
                     <div class="col-lg-2 col-md-6">
 
-                        <label class="form-label" for="filtroCategoria">
+                        <label for="filtroCategoria" class="form-label">
                             Categoría
                         </label>
 
@@ -398,7 +326,11 @@ require_once __DIR__ . '/../includes/navbar.php';
                                     value="<?= (int) $categoria['id_categoria'] ?>"
                                     <?= $categoriaFiltro === (string) $categoria['id_categoria'] ? 'selected' : '' ?>
                                 >
-                                    <?= h($categoria['nombre_categoria']) ?>
+                                    <?= htmlspecialchars(
+                                        $categoria['nombre_categoria'] ?? '',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>
                                 </option>
 
                             <?php endforeach; ?>
@@ -407,10 +339,9 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                     </div>
 
-
                     <div class="col-lg-3 col-md-6">
 
-                        <label class="form-label" for="filtroEstado">
+                        <label for="filtroEstado" class="form-label">
                             Estado físico
                         </label>
 
@@ -422,25 +353,25 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                             <option value="">Todos</option>
 
-                            <?php foreach (['Bueno', 'Regular', 'Dañado'] as $estado): ?>
+                            <option value="Bueno" <?= $estadoFiltro === 'Bueno' ? 'selected' : '' ?>>
+                                Bueno
+                            </option>
 
-                                <option
-                                    value="<?= h($estado) ?>"
-                                    <?= $estadoFiltro === $estado ? 'selected' : '' ?>
-                                >
-                                    <?= h($estado) ?>
-                                </option>
+                            <option value="Regular" <?= $estadoFiltro === 'Regular' ? 'selected' : '' ?>>
+                                Regular
+                            </option>
 
-                            <?php endforeach; ?>
+                            <option value="Dañado" <?= $estadoFiltro === 'Dañado' ? 'selected' : '' ?>>
+                                Dañado
+                            </option>
 
                         </select>
 
                     </div>
 
-
                     <div class="col-lg-3 col-md-6">
 
-                        <label class="form-label" for="filtroDisponibilidad">
+                        <label for="filtroDisponibilidad" class="form-label">
                             Disponibilidad
                         </label>
 
@@ -452,23 +383,27 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                             <option value="">Todas</option>
 
-                            <?php foreach (array_slice($disponibilidadesValidas, 1) as $disponibilidad): ?>
+                            <option value="Disponible" <?= $disponibilidadFiltro === 'Disponible' ? 'selected' : '' ?>>
+                                Disponible
+                            </option>
 
-                                <option
-                                    value="<?= h($disponibilidad) ?>"
-                                    <?= $disponibilidadFiltro === $disponibilidad ? 'selected' : '' ?>
-                                >
-                                    <?= h($disponibilidad) ?>
-                                </option>
+                            <option value="Prestado" <?= $disponibilidadFiltro === 'Prestado' ? 'selected' : '' ?>>
+                                Prestado
+                            </option>
 
-                            <?php endforeach; ?>
+                            <option value="Mantenimiento" <?= $disponibilidadFiltro === 'Mantenimiento' ? 'selected' : '' ?>>
+                                Mantenimiento
+                            </option>
+
+                            <option value="Fuera de servicio" <?= $disponibilidadFiltro === 'Fuera de servicio' ? 'selected' : '' ?>>
+                                Fuera de servicio
+                            </option>
 
                         </select>
 
                     </div>
 
                 </div>
-
 
                 <div class="filtros-recursos-footer">
 
@@ -497,20 +432,19 @@ require_once __DIR__ . '/../includes/navbar.php';
 
         </section>
 
-
-        <!-- TABLA DE RECURSOS -->
-
         <section class="tabla-recursos">
 
             <div class="tabla-recursos-header">
 
                 <div>
+
                     <h5>
                         <i class="bi bi-list-ul me-2"></i>
                         Recursos registrados
                     </h5>
 
                     <p>Listado de bienes institucionales.</p>
+
                 </div>
 
                 <span class="contador-recursos">
@@ -519,29 +453,23 @@ require_once __DIR__ . '/../includes/navbar.php';
 
             </div>
 
-
             <div class="table-responsive">
 
                 <table class="table table-hover align-middle mb-0">
 
                     <thead>
+
                         <tr>
                             <th>Código</th>
                             <th>Recurso</th>
                             <th>Categoría</th>
                             <th>Serial</th>
-                            <th>Marca</th>
-                            <th>Modelo</th>
                             <th>Estado físico</th>
-                            <th>Stock total</th>
-                            <th>Stock disponible</th>
                             <th>Disponibilidad</th>
-                            <th>Fecha registro</th>
-                            <th>Fecha adquisición</th>
                             <th>Acciones</th>
                         </tr>
-                    </thead>
 
+                    </thead>
 
                     <tbody>
 
@@ -553,103 +481,82 @@ require_once __DIR__ . '/../includes/navbar.php';
 
                                 <td>
                                     <span class="codigo-recurso">
-                                        <?= h($recurso['codigo_interno']) ?>
-                                    </span>
-                                </td>
-
-
-                                <td>
-                                    <div class="recurso-nombre">
-
-                                        <strong>
-                                            <?= h($recurso['nombre_recurso']) ?>
-                                        </strong>
-
-                                        <small>
-                                            <?= h(
-                                                $recurso['descripcion']
-                                                ?: 'Sin descripción'
-                                            ) ?>
-                                        </small>
-
-                                    </div>
-                                </td>
-
-
-                                <td>
-                                    <span class="categoria-recurso">
-                                        <?= h(
-                                            $recurso['nombre_categoria']
-                                            ?? 'Sin categoría'
+                                        <?= htmlspecialchars(
+                                            $recurso['codigo_interno'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
                                         ) ?>
                                     </span>
                                 </td>
 
-
                                 <td>
-                                    <?= h($recurso['serial'] ?: 'Sin serial') ?>
+
+                                    <div class="recurso-nombre">
+
+                                        <strong>
+                                            <?= htmlspecialchars(
+                                                $recurso['nombre_recurso'] ?? '',
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>
+                                        </strong>
+
+                                        <small>
+                                            <?= htmlspecialchars(
+                                                trim(
+                                                    ($recurso['marca'] ?? '') . ' ' .
+                                                    ($recurso['modelo'] ?? '')
+                                                ),
+                                                ENT_QUOTES,
+                                                'UTF-8'
+                                            ) ?>
+                                        </small>
+
+                                    </div>
+
                                 </td>
 
-
                                 <td>
-                                    <?= h($recurso['marca'] ?: 'Sin marca') ?>
+                                    <span class="categoria-recurso">
+                                        <?= htmlspecialchars(
+                                            $recurso['nombre_categoria'] ?? 'Sin categoría',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
+                                    </span>
                                 </td>
 
-
                                 <td>
-                                    <?= h($recurso['modelo'] ?: 'Sin modelo') ?>
+                                    <?= htmlspecialchars(
+                                        $recurso['serial'] ?: 'Sin serial',
+                                        ENT_QUOTES,
+                                        'UTF-8'
+                                    ) ?>
                                 </td>
-
 
                                 <td>
                                     <span class="estado-recurso">
-                                        <?= h($recurso['estado']) ?>
+                                        <?= htmlspecialchars(
+                                            $recurso['estado'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
                                     </span>
                                 </td>
-
-
-                                <td>
-                                    <strong>
-                                        <?= (int) $recurso['stock_total'] ?>
-                                    </strong>
-                                </td>
-
-
-                                <td>
-                                    <strong>
-                                        <?= (int) $recurso['stock_disponible'] ?>
-                                    </strong>
-                                </td>
-
 
                                 <td>
                                     <span class="disponibilidad-recurso">
-                                        <?= h($recurso['disponibilidad']) ?>
+                                        <?= htmlspecialchars(
+                                            $recurso['disponibilidad'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
                                     </span>
                                 </td>
-
-
-                                <td>
-                                    <?= h(
-                                        $recurso['fecha_registro']
-                                        ?: 'No registrada'
-                                    ) ?>
-                                </td>
-
-
-                                <td>
-                                    <?= h(
-                                        $recurso['fecha_adquisicion']
-                                        ?: 'No registrada'
-                                    ) ?>
-                                </td>
-
 
                                 <td>
 
                                     <div class="acciones-recurso">
-
-                                        <!-- EDITAR -->
 
                                         <button
                                             type="button"
@@ -657,32 +564,33 @@ require_once __DIR__ . '/../includes/navbar.php';
                                             title="Editar recurso"
                                             data-bs-toggle="modal"
                                             data-bs-target="#modalRecurso"
-
                                             data-id="<?= (int) $recurso['id_recurso'] ?>"
                                             data-categoria="<?= (int) $recurso['id_categoria'] ?>"
-                                            data-codigo="<?= h($recurso['codigo_interno']) ?>"
-                                            data-nombre="<?= h($recurso['nombre_recurso']) ?>"
-                                            data-descripcion="<?= h($recurso['descripcion']) ?>"
-                                            data-serial="<?= h($recurso['serial']) ?>"
-                                            data-marca="<?= h($recurso['marca']) ?>"
-                                            data-modelo="<?= h($recurso['modelo']) ?>"
-                                            data-estado="<?= h($recurso['estado']) ?>"
-                                            data-disponibilidad="<?= h($recurso['disponibilidad']) ?>"
-                                            data-stock-total="<?= (int) $recurso['stock_total'] ?>"
-                                            data-stock-disponible="<?= (int) $recurso['stock_disponible'] ?>"
-                                            data-fecha="<?= h($recurso['fecha_adquisicion']) ?>"
+                                            data-codigo="<?= htmlspecialchars($recurso['codigo_interno'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-nombre="<?= htmlspecialchars($recurso['nombre_recurso'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-descripcion="<?= htmlspecialchars($recurso['descripcion'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-serial="<?= htmlspecialchars($recurso['serial'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-marca="<?= htmlspecialchars($recurso['marca'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-modelo="<?= htmlspecialchars($recurso['modelo'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-estado="<?= htmlspecialchars($recurso['estado'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-stock-total="<?= (int) ($recurso['stock_total'] ?? 1) ?>"
+                                            data-stock-disponible="<?= (int) ($recurso['stock_disponible'] ?? 0) ?>"
+                                            data-disponibilidad="<?= htmlspecialchars($recurso['disponibilidad'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-fecha-registro="<?= htmlspecialchars($recurso['fecha_registro'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
+                                            data-fecha-adquisicion="<?= htmlspecialchars($recurso['fecha_adquisicion'] ?? '', ENT_QUOTES, 'UTF-8') ?>"
                                         >
                                             <i class="bi bi-pencil-square"></i>
                                         </button>
 
-
-                                        <!-- ELIMINAR -->
-
                                         <form
                                             action="../controllers/RecursoController.php"
                                             method="POST"
-                                            onsubmit="return confirm('¿Deseas eliminar este recurso? Esta acción no se puede deshacer.');"
+                                            data-rs-confirm
+                                            data-confirm-message="¿Deseas eliminar este recurso? Esta acción no se puede deshacer."
                                         >
+
+                                            <!-- TOKEN CSRF PARA ELIMINAR -->
+                                            <?= rs_csrf_field() ?>
 
                                             <input
                                                 type="hidden"
@@ -717,7 +625,8 @@ require_once __DIR__ . '/../includes/navbar.php';
                     <?php else: ?>
 
                         <tr>
-                            <td colspan="13">
+
+                            <td colspan="7">
 
                                 <div class="tabla-recursos-vacia">
 
@@ -732,6 +641,7 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 </div>
 
                             </td>
+
                         </tr>
 
                     <?php endif; ?>
@@ -748,9 +658,6 @@ require_once __DIR__ . '/../includes/navbar.php';
 
 </main>
 
-
-<!-- MODAL DE REGISTRO Y EDICIÓN -->
-
 <div
     class="modal fade"
     id="modalRecurso"
@@ -762,9 +669,6 @@ require_once __DIR__ . '/../includes/navbar.php';
     <div class="modal-dialog modal-dialog-centered modal-lg modal-fullscreen-sm-down">
 
         <div class="modal-content modal-recurso">
-
-
-            <!-- ENCABEZADO DEL MODAL -->
 
             <div class="modal-header">
 
@@ -790,14 +694,13 @@ require_once __DIR__ . '/../includes/navbar.php';
 
             </div>
 
-
-            <!-- FORMULARIO -->
-
             <form
                 id="formRecurso"
                 action="../controllers/RecursoController.php"
                 method="POST"
             >
+
+                <!-- TOKEN CSRF PARA REGISTRAR Y EDITAR -->
                 <?= rs_csrf_field() ?>
 
                 <input
@@ -813,16 +716,7 @@ require_once __DIR__ . '/../includes/navbar.php';
                     id="id_recurso"
                 >
 
-                <input
-                    type="hidden"
-                    name="stock_disponible"
-                    id="stock_disponible"
-                    value="0"
-                >
-
-
                 <div class="modal-body">
-
 
                     <!-- INFORMACIÓN GENERAL -->
 
@@ -831,13 +725,11 @@ require_once __DIR__ . '/../includes/navbar.php';
                         Información general
                     </div>
 
-
                     <div class="row g-3">
 
                         <div class="col-md-4">
-
                             <label for="codigo_interno" class="form-label">
-                                Código interno *
+                                Código interno
                             </label>
 
                             <input
@@ -846,16 +738,13 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 id="codigo_interno"
                                 name="codigo_interno"
                                 maxlength="50"
-                                required
+                                placeholder="Ej. REC-001"
                             >
-
                         </div>
 
-
                         <div class="col-md-8">
-
                             <label for="nombre_recurso" class="form-label">
-                                Nombre del recurso *
+                                Nombre del recurso
                             </label>
 
                             <input
@@ -864,25 +753,20 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 id="nombre_recurso"
                                 name="nombre_recurso"
                                 maxlength="100"
-                                required
+                                placeholder="Nombre del recurso"
                             >
-
                         </div>
 
-
                         <div class="col-md-6">
-
                             <label for="id_categoria" class="form-label">
-                                Categoría *
+                                Categoría
                             </label>
 
                             <select
                                 class="form-select"
                                 id="id_categoria"
                                 name="id_categoria"
-                                required
                             >
-
                                 <option value="">
                                     Selecciona una categoría
                                 </option>
@@ -890,33 +774,34 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 <?php foreach ($categorias as $categoria): ?>
 
                                     <option value="<?= (int) $categoria['id_categoria'] ?>">
-                                        <?= h($categoria['nombre_categoria']) ?>
+                                        <?= htmlspecialchars(
+                                            $categoria['nombre_categoria'] ?? '',
+                                            ENT_QUOTES,
+                                            'UTF-8'
+                                        ) ?>
                                     </option>
 
                                 <?php endforeach; ?>
 
                             </select>
-
                         </div>
 
-
                         <div class="col-md-6">
-
-                            <label for="fecha_adquisicion" class="form-label">
-                                Fecha de adquisición
+                            <label for="descripcion" class="form-label">
+                                Descripción
                             </label>
 
                             <input
-                                type="date"
+                                type="text"
                                 class="form-control"
-                                id="fecha_adquisicion"
-                                name="fecha_adquisicion"
+                                id="descripcion"
+                                name="descripcion"
+                                maxlength="150"
+                                placeholder="Descripción del recurso"
                             >
-
                         </div>
 
                     </div>
-
 
                     <!-- IDENTIFICACIÓN -->
 
@@ -925,11 +810,9 @@ require_once __DIR__ . '/../includes/navbar.php';
                         Identificación del recurso
                     </div>
 
-
                     <div class="row g-3">
 
                         <div class="col-md-4">
-
                             <label for="serial" class="form-label">
                                 Serial
                             </label>
@@ -940,13 +823,11 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 id="serial"
                                 name="serial"
                                 maxlength="100"
+                                placeholder="Número de serial"
                             >
-
                         </div>
 
-
                         <div class="col-md-4">
-
                             <label for="marca" class="form-label">
                                 Marca
                             </label>
@@ -957,13 +838,11 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 id="marca"
                                 name="marca"
                                 maxlength="50"
+                                placeholder="Marca"
                             >
-
                         </div>
 
-
                         <div class="col-md-4">
-
                             <label for="modelo" class="form-label">
                                 Modelo
                             </label>
@@ -974,44 +853,24 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 id="modelo"
                                 name="modelo"
                                 maxlength="50"
+                                placeholder="Modelo"
                             >
-
-                        </div>
-
-
-                        <div class="col-12">
-
-                            <label for="descripcion" class="form-label">
-                                Descripción
-                            </label>
-
-                            <textarea
-                                class="form-control"
-                                id="descripcion"
-                                name="descripcion"
-                                rows="3"
-                                maxlength="150"
-                            ></textarea>
-
                         </div>
 
                     </div>
 
-
-                    <!-- INVENTARIO -->
+                    <!-- CONTROL DE INVENTARIO -->
 
                     <div class="seccion-formulario mt-4">
                         <i class="bi bi-boxes"></i>
                         Control de inventario
                     </div>
 
-
                     <div class="row g-3">
 
                         <div class="col-md-6">
-
                             <label for="stock_total" class="form-label">
-                                Stock total *
+                                Stock total
                             </label>
 
                             <input
@@ -1020,37 +879,28 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 id="stock_total"
                                 name="stock_total"
                                 min="1"
-                                step="1"
-                                required
+                                value="1"
                             >
-
                         </div>
 
-
                         <div class="col-md-6">
-
-                            <label for="stock_disponible_visual" class="form-label">
+                            <label for="stock_disponible" class="form-label">
                                 Stock disponible
                             </label>
 
                             <input
                                 type="number"
                                 class="form-control"
-                                id="stock_disponible_visual"
+                                id="stock_disponible"
+                                name="stock_disponible"
                                 min="0"
-                                step="1"
                                 value="0"
                                 readonly
                             >
-
-                            <small class="text-muted" id="ayudaStock">
-                                Al registrar, las unidades disponibles comienzan siendo iguales al stock total.
-                            </small>
-
+                            <div class="form-text">Se calcula automáticamente según los préstamos.</div>
                         </div>
 
                     </div>
-
 
                     <!-- ESTADO Y DISPONIBILIDAD -->
 
@@ -1059,22 +909,18 @@ require_once __DIR__ . '/../includes/navbar.php';
                         Estado y disponibilidad
                     </div>
 
-
                     <div class="row g-3">
 
                         <div class="col-md-6">
-
                             <label for="estado" class="form-label">
-                                Estado físico *
+                                Estado físico
                             </label>
 
                             <select
                                 class="form-select"
                                 id="estado"
                                 name="estado"
-                                required
                             >
-
                                 <option value="">
                                     Selecciona el estado
                                 </option>
@@ -1084,23 +930,18 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 <option value="Dañado">Dañado</option>
 
                             </select>
-
                         </div>
 
-
                         <div class="col-md-6">
-
                             <label for="disponibilidad" class="form-label">
-                                Disponibilidad *
+                                Disponibilidad
                             </label>
 
                             <select
                                 class="form-select"
                                 id="disponibilidad"
                                 name="disponibilidad"
-                                required
                             >
-
                                 <option value="">
                                     Selecciona la disponibilidad
                                 </option>
@@ -1111,24 +952,52 @@ require_once __DIR__ . '/../includes/navbar.php';
                                 <option value="Fuera de servicio">Fuera de servicio</option>
 
                             </select>
-
                         </div>
 
                     </div>
 
+                    <!-- FECHAS -->
+
+                    <div class="seccion-formulario mt-4">
+                        <i class="bi bi-calendar-event"></i>
+                        Fechas del recurso
+                    </div>
+
+                    <div class="row g-3">
+
+                        <div class="col-md-6">
+                            <label for="fecha_registro" class="form-label">
+                                Fecha de registro
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="fecha_registro"
+                                name="fecha_registro"
+                            >
+                        </div>
+
+                        <div class="col-md-6">
+                            <label for="fecha_adquisicion" class="form-label">
+                                Fecha de adquisición
+                            </label>
+
+                            <input
+                                type="date"
+                                class="form-control"
+                                id="fecha_adquisicion"
+                                name="fecha_adquisicion"
+                            >
+                        </div>
+
+                    </div>
 
                     <p class="texto-obligatorio mt-3 mb-0">
                         * Los campos marcados son obligatorios.
                     </p>
 
-                    <p class="text-muted mt-2 mb-0">
-                        El stock disponible debe mantenerse sincronizado con los préstamos y las devoluciones.
-                    </p>
-
                 </div>
-
-
-                <!-- BOTONES -->
 
                 <div class="modal-footer">
 
@@ -1159,233 +1028,143 @@ require_once __DIR__ . '/../includes/navbar.php';
 
 </div>
 
-
-<!-- JAVASCRIPT -->
-
-<script>
-document.addEventListener('DOMContentLoaded', function () {
-
-    const formulario = document.getElementById('formRecurso');
-    const modal = document.getElementById('modalRecurso');
-
-    const accion = document.getElementById('accionRecurso');
-    const idRecurso = document.getElementById('id_recurso');
-
-    const titulo = document.getElementById('tituloModalRecurso');
-    const subtitulo = document.getElementById('subtituloModalRecurso');
-
-    const botonGuardar = document.getElementById('btnGuardarRecurso');
-
-    const stockTotal = document.getElementById('stock_total');
-    const stockDisponible = document.getElementById('stock_disponible_visual');
-    const stockDisponibleReal = document.getElementById('stock_disponible');
-
-    const ayudaStock = document.getElementById('ayudaStock');
-
-    let enviando = false;
-
-
-    /**
-     * Preparar el formulario para registrar.
-     */
-    function prepararRegistro() {
-
-        formulario.reset();
-
-        accion.value = 'guardar';
-        idRecurso.value = '';
-
-        enviando = false;
-
-        botonGuardar.disabled = false;
-
-        stockDisponible.value = 0;
-        stockDisponibleReal.value = '0';
-
-        stockDisponible.dataset.original = '0';
-
-        ayudaStock.textContent =
-            'Al registrar, las unidades disponibles comienzan siendo iguales al stock total.';
-
-        titulo.innerHTML =
-            '<i class="bi bi-plus-circle me-2"></i> Registrar recurso';
-
-        subtitulo.textContent =
-            'Ingresa la información del nuevo recurso institucional.';
-
-        botonGuardar.innerHTML =
-            '<i class="bi bi-check-circle me-2"></i> Registrar recurso';
-    }
-
-
-    /**
-     * Preparar el formulario para editar.
-     */
-    function prepararEdicion(boton) {
-
-        formulario.reset();
-
-        accion.value = 'editar';
-
-        idRecurso.value = boton.dataset.id || '';
-
-        document.getElementById('codigo_interno').value =
-            boton.dataset.codigo || '';
-
-        document.getElementById('nombre_recurso').value =
-            boton.dataset.nombre || '';
-
-        document.getElementById('id_categoria').value =
-            boton.dataset.categoria || '';
-
-        document.getElementById('fecha_adquisicion').value =
-            boton.dataset.fecha || '';
-
-        document.getElementById('serial').value =
-            boton.dataset.serial || '';
-
-        document.getElementById('marca').value =
-            boton.dataset.marca || '';
-
-        document.getElementById('modelo').value =
-            boton.dataset.modelo || '';
-
-        document.getElementById('descripcion').value =
-            boton.dataset.descripcion || '';
-
-        document.getElementById('estado').value =
-            boton.dataset.estado || '';
-
-        document.getElementById('disponibilidad').value =
-            boton.dataset.disponibilidad || '';
-
-        stockTotal.value =
-            boton.dataset.stockTotal || '1';
-
-        stockDisponible.value =
-            boton.dataset.stockDisponible || '0';
-        stockDisponibleReal.value =
-            boton.dataset.stockDisponible || '0';
-
-        stockDisponible.dataset.original =
-            boton.dataset.stockDisponible || '0';
-
-        ayudaStock.textContent =
-            'El stock disponible se conserva para no alterar las unidades controladas por los préstamos.';
-
-        enviando = false;
-
-        botonGuardar.disabled = false;
-
-        titulo.innerHTML =
-            '<i class="bi bi-pencil-square me-2"></i> Editar recurso';
-
-        subtitulo.textContent =
-            'Actualiza la información del recurso seleccionado.';
-
-        botonGuardar.innerHTML =
-            '<i class="bi bi-check-circle me-2"></i> Guardar cambios';
-    }
-
-
-    /**
-     * Al cambiar la cantidad total durante un registro,
-     * actualizar visualmente la cantidad disponible.
-     *
-     * En edición no se modifica automáticamente porque
-     * puede haber unidades prestadas.
-     */
-    stockTotal.addEventListener('input', function () {
-
-        if (accion.value === 'guardar') {
-
-            const cantidad = Math.max(
-                0,
-                parseInt(this.value, 10) || 0
-            );
-
-            stockDisponible.value = cantidad;
-            stockDisponibleReal.value = String(cantidad);
-        }
-
-    });
-
-
-    /**
-     * Botón nuevo recurso.
-     */
-    document
-        .getElementById('btnNuevoRecurso')
-        .addEventListener('click', prepararRegistro);
-
-
-    /**
-     * Botones editar.
-     */
-    document
-        .querySelectorAll('.btnEditarRecurso')
-        .forEach(function (boton) {
-
-            boton.addEventListener('click', function () {
-                prepararEdicion(this);
-            });
-
-        });
-
-
-    /**
-     * Evitar doble envío del formulario.
-     */
-    formulario.addEventListener('submit', function (evento) {
-
-        if (enviando) {
-            evento.preventDefault();
-            return;
-        }
-
-        if (!formulario.checkValidity()) {
-            return;
-        }
-
-        const total = parseInt(stockTotal.value, 10);
-
-        if (!Number.isInteger(total) || total < 1) {
-
-            evento.preventDefault();
-
-            alert('El stock total debe ser como mínimo 1.');
-
-            stockTotal.focus();
-
-            return;
-        }
-
-        enviando = true;
-
-        botonGuardar.disabled = true;
-
-        botonGuardar.innerHTML =
-            '<span class="spinner-border spinner-border-sm me-2"></span> Procesando...';
-
-    });
-
-
-    /**
-     * Limpiar el modal al cerrarlo.
-     */
-    modal.addEventListener('hidden.bs.modal', function () {
-
-        prepararRegistro();
-
-    });
-
-});
-</script>
-
-
 <?php
 
 require_once __DIR__ . '/../includes/footer.php';
 require_once __DIR__ . '/../includes/scripts.php';
 
 ?>
+
+<script src="../JS/recursos.js" defer></script>
+
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+
+    const modal = document.getElementById('modalRecurso');
+    const form = document.getElementById('formRecurso');
+
+    const titulo = document.getElementById('tituloModalRecurso');
+    const subtitulo = document.getElementById('subtituloModalRecurso');
+
+    const botonGuardar = document.getElementById('btnGuardarRecurso');
+    const botonNuevo = document.getElementById('btnNuevoRecurso');
+
+    if (!modal || !form) return;
+
+    function asignar(id, valor) {
+
+        const campo = document.getElementById(id);
+
+        if (campo) {
+            campo.value = valor ?? '';
+        }
+
+    }
+
+    // REGISTRAR NUEVO RECURSO
+
+    if (botonNuevo) {
+
+        botonNuevo.addEventListener('click', function () {
+
+            form.reset();
+
+            asignar('id_recurso', '');
+            asignar('stock_total', '1');
+            asignar('stock_disponible', '0');
+
+            if (titulo) {
+                titulo.innerHTML =
+                    '<i class="bi bi-plus-circle me-2"></i>Registrar recurso';
+            }
+
+            if (subtitulo) {
+                subtitulo.textContent =
+                    'Ingresa la información del nuevo recurso institucional.';
+            }
+
+            if (botonGuardar) {
+                botonGuardar.innerHTML =
+                    '<i class="bi bi-check-circle me-2"></i>Registrar recurso';
+            }
+
+        });
+
+    }
+
+    // EDITAR RECURSO
+
+    modal.addEventListener('show.bs.modal', function (event) {
+
+        const boton = event.relatedTarget;
+
+        if (!boton || !boton.classList.contains('btnEditarRecurso')) {
+            return;
+        }
+
+        asignar('id_recurso', boton.dataset.id);
+        asignar('codigo_interno', boton.dataset.codigo);
+        asignar('nombre_recurso', boton.dataset.nombre);
+        asignar('id_categoria', boton.dataset.categoria);
+        asignar('descripcion', boton.dataset.descripcion);
+        asignar('serial', boton.dataset.serial);
+        asignar('marca', boton.dataset.marca);
+        asignar('modelo', boton.dataset.modelo);
+        asignar('estado', boton.dataset.estado);
+
+        asignar('stock_total', boton.dataset.stockTotal);
+        asignar('stock_disponible', boton.dataset.stockDisponible);
+
+        asignar('disponibilidad', boton.dataset.disponibilidad);
+
+        asignar('fecha_registro', boton.dataset.fechaRegistro);
+        asignar('fecha_adquisicion', boton.dataset.fechaAdquisicion);
+
+        if (titulo) {
+            titulo.innerHTML =
+                '<i class="bi bi-pencil-square me-2"></i>Editar recurso';
+        }
+
+        if (subtitulo) {
+            subtitulo.textContent =
+                'Actualiza la información del recurso institucional.';
+        }
+
+        if (botonGuardar) {
+            botonGuardar.innerHTML =
+                '<i class="bi bi-check-circle me-2"></i>Guardar cambios';
+        }
+
+    });
+
+    // VALIDACIÓN DE STOCK
+
+    const total = document.getElementById('stock_total');
+    const disponible = document.getElementById('stock_disponible');
+
+    if (total && disponible) {
+
+        total.addEventListener('input', function () {
+
+            disponible.max = total.value;
+
+            if (Number(disponible.value) > Number(total.value)) {
+                disponible.value = total.value;
+            }
+
+        });
+
+        disponible.addEventListener('input', function () {
+
+            disponible.setCustomValidity(
+                Number(disponible.value) > Number(total.value)
+                    ? 'El stock disponible no puede superar el stock total.'
+                    : ''
+            );
+
+        });
+
+    }
+
+});
+</script>

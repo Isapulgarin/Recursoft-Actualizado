@@ -1,4 +1,3 @@
-
 <?php
 
 require_once __DIR__ . '/../includes/auth.php';
@@ -16,11 +15,10 @@ function volverPrestamos($mensaje)
 
     $rol = (int)($usuarioSesion['id_rol'] ?? 0);
 
-    if ($rol === 2) {
-        $ruta = '/RECURSOFT/dashboardEM/prestamos.php';
-    } else {
-        $ruta = '/RECURSOFT/dashboardAD/prestamos.php';
-    }
+    // Ruta relativa a RS_BASE (funciona aunque la carpeta no se llame RECURSOFT)
+    $ruta = $rol === 2
+        ? 'dashboardEM/prestamos.php'
+        : 'dashboardAD/prestamos.php';
 
     rs_redirect($ruta . '?mensaje=' . urlencode($mensaje));
     exit;
@@ -79,10 +77,9 @@ if (!$idCuentaSesion) {
 $validarCuenta = $conexion->prepare("
     SELECT
         id_cuenta,
-        id_rol,
-        id_empleado,
+        tipo_usuario,
         estado
-    FROM cuenta_acceso
+    FROM usuarios
     WHERE id_cuenta = :id
     LIMIT 1
 ");
@@ -92,6 +89,11 @@ $validarCuenta->execute([
 ]);
 
 $cuentaActual = $validarCuenta->fetch(PDO::FETCH_ASSOC);
+if ($cuentaActual) {
+    $cuentaActual['id_rol'] = strcasecmp((string)$cuentaActual['tipo_usuario'], 'Administrador') === 0
+        ? 1
+        : (strcasecmp((string)$cuentaActual['tipo_usuario'], 'Empleado') === 0 ? 2 : 0);
+}
 
 if (
     !$cuentaActual ||
@@ -120,9 +122,10 @@ if ($esEmpleado) {
     }
 
     $validarSesion = $conexion->prepare("
-        SELECT id_empleado
-        FROM empleado
-        WHERE id_empleado = :id
+        SELECT id_cuenta
+        FROM usuarios
+        WHERE id_cuenta = :id
+          AND tipo_usuario = 'Empleado'
           AND estado = 'Activo'
         LIMIT 1
     ");
@@ -136,7 +139,7 @@ if ($esEmpleado) {
     }
 
     if (
-        (int)$cuentaActual['id_empleado'] !== $idEmpleadoSesion
+        (int)$cuentaActual['id_cuenta'] !== $idEmpleadoSesion
     ) {
         volverPrestamos('La relación entre tu cuenta y tu empleado no es válida.');
     }
@@ -153,9 +156,10 @@ function validarEmpleado($conexion, $idEmpleado)
     }
 
     $consulta = $conexion->prepare("
-        SELECT id_empleado
-        FROM empleado
-        WHERE id_empleado = :id
+        SELECT id_cuenta
+        FROM usuarios
+        WHERE id_cuenta = :id
+          AND tipo_usuario = 'Empleado'
           AND estado = 'Activo'
         FOR UPDATE
     ");
@@ -172,21 +176,17 @@ function validarEmpleado($conexion, $idEmpleado)
 function validarUsuarioReceptor($conexion, $idUsuario)
 {
     $consulta = $conexion->prepare("
-        SELECT id_usuario
-        FROM usuario
-        WHERE id_usuario = :id
+        SELECT id_beneficiario
+        FROM beneficiarios
+        WHERE id_beneficiario = :id
           AND estado = 'Activo'
-          AND tipo_usuario IS NOT NULL
-          AND tipo_usuario <> ''
         FOR UPDATE
     ");
 
-    $consulta->execute([
-        ':id' => $idUsuario
-    ]);
+    $consulta->execute([':id' => $idUsuario]);
 
     if (!$consulta->fetch(PDO::FETCH_ASSOC)) {
-        throw new Exception('La persona receptora no existe, está inactiva o no tiene tipo de usuario.');
+        throw new Exception('La persona receptora no existe o está inactiva.');
     }
 }
 
@@ -223,26 +223,7 @@ function obtenerRecursoBloqueado($conexion, $idRecurso)
 
 function unidadesReservadas($conexion, $idRecurso, $idExcluir = null)
 {
-    $sql = "
-        SELECT COALESCE(SUM(cantidad), 0)
-        FROM prestamo
-        WHERE id_recurso = :recurso
-          AND estado IN ('Activo', 'Vencido')
-    ";
-
-    $parametros = [
-        ':recurso' => $idRecurso
-    ];
-
-    if ($idExcluir !== null) {
-        $sql .= " AND id_prestamo <> :excluir";
-        $parametros[':excluir'] = $idExcluir;
-    }
-
-    $consulta = $conexion->prepare($sql);
-    $consulta->execute($parametros);
-
-    return (int)$consulta->fetchColumn();
+    return rs_stock_reservado($conexion, (int)$idRecurso, $idExcluir !== null ? (int)$idExcluir : null);
 }
 
 /* =====================================================
@@ -251,47 +232,7 @@ function unidadesReservadas($conexion, $idRecurso, $idExcluir = null)
 
 function actualizarDisponibilidad($conexion, $idRecurso)
 {
-    $recurso = obtenerRecursoBloqueado($conexion, $idRecurso);
-
-    $reservadas = unidadesReservadas(
-        $conexion,
-        $idRecurso
-    );
-
-    $disponibles = max(
-        0,
-        (int)$recurso['stock_total'] - $reservadas
-    );
-
-    if ($recurso['estado'] === 'Dañado') {
-        $disponibilidad = 'Fuera de servicio';
-    } elseif ($recurso['disponibilidad'] === 'Mantenimiento') {
-        $disponibilidad = 'Mantenimiento';
-    } elseif ($recurso['disponibilidad'] === 'Fuera de servicio') {
-        $disponibilidad = 'Fuera de servicio';
-    } elseif ($disponibles === 0) {
-        $disponibilidad = 'Prestado';
-    } else {
-        $disponibilidad = 'Disponible';
-    }
-
-    $actualizar = $conexion->prepare("
-        UPDATE recurso
-        SET stock_disponible = :stock_disponible,
-            disponibilidad = :disponibilidad
-        WHERE id_recurso = :id
-    ");
-
-    $actualizar->execute([
-        ':stock_disponible' => in_array(
-            $disponibilidad,
-            ['Mantenimiento', 'Fuera de servicio'],
-            true
-        ) ? 0 : $disponibles,
-
-        ':disponibilidad' => $disponibilidad,
-        ':id' => $idRecurso
-    ]);
+    rs_recalcular_stock($conexion, (int)$idRecurso);
 }
 
 /* =====================================================
@@ -320,8 +261,8 @@ try {
             ? null
             : $idEmpleadoSesion;
 
-        $idUsuarioEntrega = idPositivo(
-            $_POST['id_usuario_entrega'] ?? null
+        $idBeneficiario = idPositivo(
+            $_POST['id_beneficiario'] ?? null
         );
 
         $idRecurso = idPositivo(
@@ -350,7 +291,7 @@ try {
             'Dañado'
         ];
 
-        if (!$idUsuarioEntrega || !$idRecurso || !$cantidad) {
+        if (!$idBeneficiario || !$idRecurso || !$cantidad) {
             throw new Exception('Selecciona una persona, un recurso y una cantidad válidos.');
         }
 
@@ -391,7 +332,7 @@ try {
 
         validarUsuarioReceptor(
             $conexion,
-            $idUsuarioEntrega
+            $idBeneficiario
         );
 
         $recurso = obtenerRecursoBloqueado(
@@ -439,7 +380,7 @@ try {
         $insertar = $conexion->prepare("
             INSERT INTO prestamo (
                 id_empleado,
-                id_usuario_entrega,
+                id_beneficiario,
                 id_cuenta_responsable,
                 id_recurso,
                 cantidad,
@@ -472,7 +413,7 @@ try {
 
         $insertar->execute([
             ':empleado' => $idEmpleado,
-            ':usuario' => $idUsuarioEntrega,
+            ':usuario' => $idBeneficiario,
             ':responsable' => $idCuentaResponsable,
             ':recurso' => $idRecurso,
             ':cantidad' => $cantidad,
@@ -522,8 +463,8 @@ try {
             $_POST['id_prestamo'] ?? null
         );
 
-        $idUsuarioEntrega = idPositivo(
-            $_POST['id_usuario_entrega'] ?? null
+        $idBeneficiario = idPositivo(
+            $_POST['id_beneficiario'] ?? null
         );
 
         $idRecurso = idPositivo(
@@ -571,7 +512,7 @@ try {
             'Dañado'
         ];
 
-        if (!$idPrestamo || !$idUsuarioEntrega || !$idRecurso || !$cantidad) {
+        if (!$idPrestamo || !$idBeneficiario || !$idRecurso || !$cantidad) {
             throw new Exception('Los datos del préstamo no son válidos.');
         }
 
@@ -692,7 +633,7 @@ try {
 
         validarUsuarioReceptor(
             $conexion,
-            $idUsuarioEntrega
+            $idBeneficiario
         );
 
         $idRecursoAnterior = (int)$anterior['id_recurso'];
@@ -765,7 +706,7 @@ try {
             UPDATE prestamo SET
 
                 id_empleado = :empleado,
-                id_usuario_entrega = :usuario,
+                id_beneficiario = :usuario,
                 id_recurso = :recurso,
                 cantidad = :cantidad,
                 fecha_solicitud = :solicitud,
@@ -783,7 +724,7 @@ try {
 
         $actualizar->execute([
             ':empleado' => $idEmpleado,
-            ':usuario' => $idUsuarioEntrega,
+            ':usuario' => $idBeneficiario,
             ':recurso' => $idRecurso,
             ':cantidad' => $cantidad,
             ':solicitud' => $fechaSolicitud,

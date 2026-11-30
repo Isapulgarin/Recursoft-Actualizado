@@ -54,7 +54,7 @@ function rs_trim($value): string
 
 function rs_csrf_token(): string
 {
-    if (empty($_SESSION['rs_csrf'])) {
+    if (!isset($_SESSION['rs_csrf']) || !is_string($_SESSION['rs_csrf']) || $_SESSION['rs_csrf'] === '') {
         $_SESSION['rs_csrf'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['rs_csrf'];
@@ -67,8 +67,13 @@ function rs_csrf_field(): string
 
 function rs_csrf_ok(): bool
 {
-    $token = $_POST['csrf_token'] ?? '';
-    return is_string($token) && isset($_SESSION['rs_csrf']) && hash_equals($_SESSION['rs_csrf'], $token);
+    $expected = $_SESSION['rs_csrf'] ?? null;
+    $token = $_POST['csrf_token'] ?? $_SERVER['HTTP_X_CSRF_TOKEN'] ?? null;
+
+    return is_string($expected)
+        && $expected !== ''
+        && is_string($token)
+        && hash_equals($expected, $token);
 }
 
 function rs_flash(string $tipo, string $mensaje): void
@@ -184,8 +189,8 @@ function rs_last_id(): string
 function rs_existe(string $tabla, string $columna, $valor, $excluirId = null, string $columnaId = ''): bool
 {
     static $permitidas = [
-        'usuario' => 'id_usuario',
-        'empleado' => 'id_empleado',
+        'usuarios' => 'id_cuenta',
+        'beneficiarios' => 'id_beneficiario',
         'categoria_recurso' => 'id_categoria',
         'recurso' => 'id_recurso',
         'prestamo' => 'id_prestamo',
@@ -196,7 +201,6 @@ function rs_existe(string $tabla, string $columna, $valor, $excluirId = null, st
         'detalle_compra' => 'id_detalle_compra',
         'historial_prestamo' => 'id_historial',
         'reporte' => 'id_reporte',
-        'rol' => 'id_rol',
     ];
 
     if (!isset($permitidas[$tabla])) {
@@ -205,7 +209,7 @@ function rs_existe(string $tabla, string $columna, $valor, $excluirId = null, st
 
     $columnasOk = [
         'correo', 'documento', 'NIT', 'codigo_interno', 'serial', 'nombre_categoria',
-        'id_usuario', 'id_prestamo', 'id_empleado', 'id_recurso', 'id_proveedor', 'id_compra', 'id_categoria',
+        'id_cuenta', 'id_usuario', 'id_prestamo', 'id_empleado', 'nombre_usuario', 'id_recurso', 'id_proveedor', 'id_compra', 'id_categoria',
     ];
     if (!in_array($columna, $columnasOk, true)) {
         return false;
@@ -225,8 +229,8 @@ function rs_existe(string $tabla, string $columna, $valor, $excluirId = null, st
 function rs_registro(string $tabla, $id): ?array
 {
     static $ids = [
-        'usuario' => 'id_usuario',
-        'empleado' => 'id_empleado',
+        'usuarios' => 'id_cuenta',
+        'beneficiarios' => 'id_beneficiario',
         'categoria_recurso' => 'id_categoria',
         'recurso' => 'id_recurso',
         'prestamo' => 'id_prestamo',
@@ -237,7 +241,6 @@ function rs_registro(string $tabla, $id): ?array
         'detalle_compra' => 'id_detalle_compra',
         'historial_prestamo' => 'id_historial',
         'reporte' => 'id_reporte',
-        'rol' => 'id_rol',
     ];
     if (!isset($ids[$tabla])) {
         return null;
@@ -248,29 +251,15 @@ function rs_registro(string $tabla, $id): ?array
 
 function rs_roles(): array
 {
-    return rs_all('SELECT * FROM rol ORDER BY nombre_rol');
+    return ['Administrador', 'Empleado'];
 }
 
-function rs_registrar_historial(
-    $idPrestamo,
-    string $accion,
-    string $detalle = '',
-    ?int $idCuentaAccion = null
-): void
+function rs_registrar_historial($idPrestamo, string $accion, string $detalle = ''): void
 {
-    $registrado = rs_exec(
-        'INSERT INTO historial_prestamo (id_prestamo, id_cuenta_accion, fecha_accion, fecha_hora, accion, detalle) VALUES (?, ?, CURDATE(), CURRENT_TIMESTAMP, ?, ?)',
-        [
-            (int) $idPrestamo,
-            $idCuentaAccion,
-            mb_substr($accion, 0, 50),
-            mb_substr($detalle, 0, 500)
-        ]
+    rs_exec(
+        'INSERT INTO historial_prestamo (id_prestamo, fecha_accion, accion, detalle) VALUES (?, CURDATE(), ?, ?)',
+        [(int) $idPrestamo, mb_substr($accion, 0, 50), mb_substr($detalle, 0, 150)]
     );
-
-    if (!$registrado) {
-        throw new RuntimeException('No fue posible registrar el evento en el historial del préstamo.');
-    }
 }
 
 function rs_actualizar_disponibilidad($idRecurso, string $disponibilidad): void
@@ -339,4 +328,72 @@ function rs_opciones_html(array $filas, string $idCol, string $texto, $seleccion
         $html .= '<option value="' . rs_h($id) . '"' . $sel . '>' . rs_h($texto instanceof Closure ? $texto($fila) : ($fila[$texto] ?? '')) . '</option>';
     }
     return $html;
+}
+
+
+/* =====================================================
+   STOCK DE RECURSOS (cálculo único para todo el sistema)
+===================================================== */
+
+/**
+ * Unidades NO disponibles de un recurso:
+ * pendientes por devolver (préstamos Activo/Vencido) + unidades devueltas dañadas.
+ */
+function rs_stock_reservado(PDO $c, int $idRecurso, ?int $excluirPrestamo = null): int
+{
+    $sql = "
+        SELECT COALESCE(SUM(GREATEST(p.cantidad - COALESCE(d.dev, 0), 0)), 0)
+        FROM prestamo p
+        LEFT JOIN (
+            SELECT id_prestamo, SUM(cantidad_devuelta) AS dev
+            FROM devolucion GROUP BY id_prestamo
+        ) d ON d.id_prestamo = p.id_prestamo
+        WHERE p.id_recurso = :r AND p.estado IN ('Activo', 'Vencido')";
+    $par = [':r' => $idRecurso];
+    if ($excluirPrestamo !== null) {
+        $sql .= " AND p.id_prestamo <> :x";
+        $par[':x'] = $excluirPrestamo;
+    }
+    $q = $c->prepare($sql);
+    $q->execute($par);
+    $pendientes = (int) $q->fetchColumn();
+
+    $q = $c->prepare("
+        SELECT COALESCE(SUM(d.cantidad_devuelta), 0)
+        FROM devolucion d
+        INNER JOIN prestamo p ON p.id_prestamo = d.id_prestamo
+        WHERE p.id_recurso = :r AND d.estado_recurso = 'Dañado'");
+    $q->execute([':r' => $idRecurso]);
+
+    return $pendientes + (int) $q->fetchColumn();
+}
+
+/**
+ * Recalcula stock_disponible y disponibilidad de un recurso.
+ * Debe llamarse dentro de la transacción, después de cambiar préstamos/devoluciones.
+ */
+function rs_recalcular_stock(PDO $c, int $idRecurso): void
+{
+    $q = $c->prepare("SELECT estado, disponibilidad, stock_total FROM recurso WHERE id_recurso = :id FOR UPDATE");
+    $q->execute([':id' => $idRecurso]);
+    $r = $q->fetch(PDO::FETCH_ASSOC);
+    if (!$r) {
+        return;
+    }
+
+    $libres = max(0, (int) $r['stock_total'] - rs_stock_reservado($c, $idRecurso));
+
+    if ($r['estado'] === 'Dañado') {
+        $disp = 'Fuera de servicio';
+    } elseif (in_array($r['disponibilidad'], ['Mantenimiento', 'Fuera de servicio'], true)) {
+        $disp = $r['disponibilidad'];
+    } else {
+        $disp = $libres > 0 ? 'Disponible' : 'Prestado';
+    }
+    if (in_array($disp, ['Mantenimiento', 'Fuera de servicio'], true)) {
+        $libres = 0;
+    }
+
+    $c->prepare("UPDATE recurso SET stock_disponible = :s, disponibilidad = :d WHERE id_recurso = :id")
+      ->execute([':s' => $libres, ':d' => $disp, ':id' => $idRecurso]);
 }

@@ -1,109 +1,76 @@
 <?php
-require_once __DIR__ . '/../includes/auth.php';
+/**
+ * CRUD de reportes de daño (empleado).
+ * CREATE: guardar | UPDATE: editar | DELETE: eliminar | READ: dashboardEM/reporte_danos.php
+ * Un empleado solo puede editar/eliminar SUS reportes mientras estén en estado "Reportado".
+ */
+require_once __DIR__ . '/_post.php';
 
-$usuario = rs_requiere_login();
+$volver = 'dashboardEM/reporte_danos.php';
+
+if (!rs_post_valido('empleado')) {
+    rs_redirect($volver);
+}
+
 $conexion = rs_pdo();
-
-function volverReportesDano(string $mensaje): void
-{
-    $destino = (int) (rs_usuario_sesion()['id_rol'] ?? 0) === 1
-        ? 'dashboardAD/reportes_danos.php'
-        : 'dashboardEM/reporte_danos.php';
-    rs_flash('error', $mensaje);
-    rs_redirect($destino);
-}
-
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
-    volverReportesDano('La solicitud no es válida.');
-}
-
-if (!rs_csrf_ok()) {
-    volverReportesDano('La sesión del formulario expiró. Vuelve a intentarlo.');
-}
-
+$idCuenta = (int) (rs_usuario_sesion()['id_cuenta'] ?? 0);
 $accion = $_POST['accion'] ?? '';
+$tipos = ['Físico', 'Funcional', 'Pérdida de accesorio'];
+$prioridades = ['Baja', 'Media', 'Alta'];
 
 try {
-    if ($accion === 'crear') {
-        if ((int) $usuario['id_rol'] !== 2) {
-            volverReportesDano('Solo un empleado puede registrar un reporte.');
+    if ($accion === 'guardar' || $accion === 'editar') {
+        $idRecurso = (int) ($_POST['id_recurso'] ?? 0);
+        $tipo = trim($_POST['tipo_dano'] ?? '');
+        $prioridad = trim($_POST['prioridad'] ?? '');
+        $descripcion = trim($_POST['descripcion'] ?? '');
+        $largo = function_exists('mb_strlen') ? mb_strlen($descripcion, 'UTF-8') : strlen($descripcion);
+
+        if ($idRecurso <= 0 || !in_array($tipo, $tipos, true) || !in_array($prioridad, $prioridades, true)) {
+            throw new Exception('Completa recurso, tipo y prioridad correctamente.');
+        }
+        if ($largo < 10 || $largo > 500) {
+            throw new Exception('La descripción debe tener entre 10 y 500 caracteres.');
+        }
+        $existe = $conexion->prepare('SELECT 1 FROM recurso WHERE id_recurso = :id');
+        $existe->execute([':id' => $idRecurso]);
+        if (!$existe->fetchColumn()) {
+            throw new Exception('El recurso seleccionado no existe.');
         }
 
-        $idRecurso = filter_var($_POST['id_recurso'] ?? null, FILTER_VALIDATE_INT);
-        $tipo = trim((string) ($_POST['tipo_dano'] ?? ''));
-        $fecha = trim((string) ($_POST['fecha_incidente'] ?? ''));
-        $prioridad = trim((string) ($_POST['prioridad'] ?? ''));
-        $descripcion = trim((string) ($_POST['descripcion'] ?? ''));
-        $tipos = ['Fisico', 'Funcional', 'Accesorio perdido', 'Otro'];
-        $prioridades = ['Baja', 'Media', 'Alta'];
-        $fechaValida = DateTime::createFromFormat('!Y-m-d', $fecha);
-
-        if (
-            $idRecurso === false || $idRecurso <= 0 ||
-            !in_array($tipo, $tipos, true) ||
-            !in_array($prioridad, $prioridades, true) ||
-            !$fechaValida || $fechaValida->format('Y-m-d') !== $fecha ||
-            $fecha > date('Y-m-d') ||
-            mb_strlen($descripcion, 'UTF-8') < 10 ||
-            mb_strlen($descripcion, 'UTF-8') > 2000
-        ) {
-            volverReportesDano('Revisa los datos del reporte; uno o más valores no son válidos.');
-        }
-
-        $insertar = $conexion->prepare(
-            "INSERT INTO reporte_dano
-                (id_cuenta_reporta, id_recurso, tipo_dano, fecha_incidente,
-                 prioridad, descripcion)
-             VALUES
-                (:cuenta, :recurso, :tipo, :fecha, :prioridad, :descripcion)"
-        );
-        $insertar->execute([
-            ':cuenta' => (int) $usuario['id_cuenta'],
-            ':recurso' => $idRecurso,
-            ':tipo' => $tipo,
-            ':fecha' => $fecha,
-            ':prioridad' => $prioridad,
-            ':descripcion' => $descripcion
-        ]);
-
-        rs_flash('ok', 'El reporte de daños fue enviado al administrador.');
-        rs_redirect('dashboardEM/reporte_danos.php');
-    }
-
-    if ($accion === 'actualizar') {
-        if ((int) $usuario['id_rol'] !== 1) {
-            volverReportesDano('Solo un administrador puede actualizar el estado del reporte.');
-        }
-
-        $id = filter_var($_POST['id_reporte_dano'] ?? null, FILTER_VALIDATE_INT);
-        $estado = trim((string) ($_POST['estado'] ?? ''));
-        $estados = ['Reportado', 'En revisión', 'Atendido', 'Descartado'];
-
-        if ($id === false || $id <= 0 || !in_array($estado, $estados, true)) {
-            volverReportesDano('El reporte o el estado seleccionado no son válidos.');
-        }
-
-        $actualizar = $conexion->prepare(
-            'UPDATE reporte_dano SET estado = :estado WHERE id_reporte_dano = :id'
-        );
-        $actualizar->execute([':estado' => $estado, ':id' => $id]);
-
-        if ($actualizar->rowCount() === 0) {
-            $existe = $conexion->prepare(
-                'SELECT 1 FROM reporte_dano WHERE id_reporte_dano = :id'
-            );
-            $existe->execute([':id' => $id]);
-            if (!$existe->fetchColumn()) {
-                volverReportesDano('El reporte seleccionado ya no existe.');
+        if ($accion === 'guardar') {
+            $conexion->prepare('INSERT INTO reporte_dano (id_cuenta_reporta, id_recurso, tipo_dano, prioridad, descripcion)
+                                VALUES (:c, :r, :t, :p, :d)')
+                ->execute([':c' => $idCuenta, ':r' => $idRecurso, ':t' => $tipo, ':p' => $prioridad, ':d' => $descripcion]);
+            rs_flash('ok', 'Reporte de daño enviado correctamente.');
+        } else {
+            $id = (int) ($_POST['id_reporte_dano'] ?? 0);
+            $act = $conexion->prepare("UPDATE reporte_dano
+                SET id_recurso = :r, tipo_dano = :t, prioridad = :p, descripcion = :d
+                WHERE id_reporte_dano = :id AND id_cuenta_reporta = :c AND estado = 'Reportado'");
+            $act->execute([':r' => $idRecurso, ':t' => $tipo, ':p' => $prioridad, ':d' => $descripcion, ':id' => $id, ':c' => $idCuenta]);
+            if ($act->rowCount() === 0) {
+                throw new Exception('No se pudo editar: el reporte no existe, no es tuyo o ya fue atendido.');
             }
+            rs_flash('ok', 'Reporte actualizado correctamente.');
         }
-
-        rs_flash('ok', 'El estado del reporte fue actualizado.');
-        rs_redirect('dashboardAD/reportes_danos.php');
+    } elseif ($accion === 'eliminar') {
+        $id = (int) ($_POST['id_reporte_dano'] ?? 0);
+        $del = $conexion->prepare("DELETE FROM reporte_dano
+            WHERE id_reporte_dano = :id AND id_cuenta_reporta = :c AND estado = 'Reportado'");
+        $del->execute([':id' => $id, ':c' => $idCuenta]);
+        if ($del->rowCount() === 0) {
+            throw new Exception('No se pudo eliminar: el reporte no existe, no es tuyo o ya fue atendido.');
+        }
+        rs_flash('ok', 'Reporte eliminado correctamente.');
+    } else {
+        throw new Exception('La acción solicitada no es válida.');
     }
-
-    volverReportesDano('La operación solicitada no es válida.');
-} catch (Throwable $e) {
-    error_log('Error en ReporteDanoController: ' . $e->getMessage());
-    volverReportesDano('No fue posible guardar el reporte. Intenta nuevamente.');
+} catch (PDOException $e) {
+    error_log('ReporteDanoController: ' . $e->getMessage());
+    rs_flash('error', 'No se pudo completar la operación. Intenta de nuevo.');
+} catch (Exception $e) {
+    rs_flash('error', $e->getMessage());
 }
+
+rs_redirect($volver);

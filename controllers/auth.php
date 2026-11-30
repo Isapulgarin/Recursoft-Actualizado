@@ -1,4 +1,3 @@
-
 <?php
 /**
  * RecurSoft - Controlador de autenticación.
@@ -29,176 +28,66 @@ if (
     }
 
     try {
-        $columnaUsuarioDisponible = (int) rs_pdo()->query("
-            SELECT COUNT(*)
-            FROM information_schema.COLUMNS
-            WHERE TABLE_SCHEMA = DATABASE()
-              AND TABLE_NAME = 'cuenta_acceso'
-              AND COLUMN_NAME = 'nombre_usuario'
-        ")->fetchColumn() > 0;
-
-        $condicionIdentificador = $columnaUsuarioDisponible
-            ? '(ca.correo = :correo OR ca.nombre_usuario = :nombre_usuario)'
-            : 'ca.correo = :correo';
-
-        $parametrosIdentificador = ['correo' => $identificador];
-        if ($columnaUsuarioDisponible) {
-            $parametrosIdentificador['nombre_usuario'] = $identificador;
-        }
-
-        $sqlAdministrador = "
-            SELECT
-                ca.id_cuenta,
-                ca.id_empleado,
-                ca.id_rol,
-                ca.correo,
-                ca.password,
-                ca.estado AS estado_cuenta,
-
-                r.nombre_rol,
-
-                a.id_administrador,
-                a.estado AS estado_administrador,
-
-                a.nombre,
-                a.apellido
-
-            FROM cuenta_acceso ca
-
-            INNER JOIN rol r
-                ON r.id_rol = ca.id_rol
-
-            INNER JOIN administrador a
-                ON a.id_cuenta = ca.id_cuenta
-
-            WHERE LOWER(r.nombre_rol) = 'administrador'
-              AND {$condicionIdentificador}
+        $stmt = $conexion->prepare("
+            SELECT id_cuenta, nombre_usuario, tipo_usuario, correo, password, estado
+            FROM usuarios
+            WHERE correo = :correo OR nombre_usuario = :usuario
             LIMIT 1
-        ";
-
-        $stmt = $conexion->prepare($sqlAdministrador);
-        $stmt->execute($parametrosIdentificador);
-
+        ");
+        $stmt->execute(['correo' => $identificador, 'usuario' => $identificador]);
         $user = $stmt->fetch(PDO::FETCH_ASSOC);
 
-        if (!$user) {
-            $sqlEmpleado = "
-                SELECT
-                    ca.id_cuenta,
-                    ca.id_empleado,
-                    ca.id_rol,
-                    ca.correo,
-                    ca.password,
-                    ca.estado AS estado_cuenta,
-                    r.nombre_rol,
-                    NULL AS id_administrador,
-                    e.estado AS estado_empleado,
-                    e.nombre,
-                    e.apellido
-                FROM cuenta_acceso ca
-                INNER JOIN rol r ON r.id_rol = ca.id_rol
-                INNER JOIN empleado e ON e.id_empleado = ca.id_empleado
-                WHERE LOWER(r.nombre_rol) = 'empleado'
-                  AND {$condicionIdentificador}
-                LIMIT 1
-            ";
+        $guardado = $user ? (string) $user['password'] : '';
+        $info = $guardado !== '' ? password_get_info($guardado) : ['algo' => null];
+        $esHash = !empty($info['algo']);
 
-            $stmt = $conexion->prepare($sqlEmpleado);
-            $stmt->execute($parametrosIdentificador);
-            $user = $stmt->fetch(PDO::FETCH_ASSOC);
-        }
+        // Acepta hash (password_hash) o texto plano heredado de la BD.
+        $passOk = $user && (
+            $esHash
+                ? password_verify($password, $guardado)
+                : hash_equals($guardado, $password)
+        );
 
-        if (!$user) {
+        if (!$passOk) {
             rs_flash('error', 'Usuario o contraseña incorrectos.');
             rs_redirect('login.php');
         }
 
-        if (!rs_password_verify_safe(
-            $password,
-            (string) $user['password']
-        )) {
-            rs_flash('error', 'Usuario o contraseña incorrectos.');
-            rs_redirect('login.php');
-        }
-
-        // Validar estado de la cuenta.
-        if (
-            strcasecmp(trim((string) $user['estado_cuenta']), 'Activo') !== 0
-        ) {
+        if (strcasecmp(trim((string) $user['estado']), 'Activo') !== 0) {
             rs_flash('error', 'Esta cuenta se encuentra inactiva.');
             rs_redirect('login.php');
         }
 
-        $idRol = (int) $user['id_rol'];
-
-        // Validar administrador.
-        if (strcasecmp((string) $user['nombre_rol'], 'Administrador') === 0) {
-
-            if (
-                $idRol !== 1 ||
-                empty($user['id_administrador']) ||
-                !empty($user['id_empleado'])
-            ) {
-                rs_flash(
-                    'error',
-                    'La cuenta administrativa no tiene una configuración válida.'
-                );
-
-                rs_redirect('login.php');
-            }
-
-            if (
-                strcasecmp(
-                    trim((string) $user['estado_administrador']),
-                    'Activo'
-                ) !== 0
-            ) {
-                rs_flash('error', 'El administrador se encuentra inactivo.');
-                rs_redirect('login.php');
-            }
-        }
-
-        // Validar empleado.
-        elseif (strcasecmp((string) $user['nombre_rol'], 'Empleado') === 0) {
-
-            if (
-                $idRol !== 2 ||
-                empty($user['id_empleado']) ||
-                !empty($user['id_administrador'])
-            ) {
-                rs_flash(
-                    'error',
-                    'La cuenta no tiene un empleado relacionado correctamente.'
-                );
-
-                rs_redirect('login.php');
-            }
-
-            if (
-                strcasecmp(
-                    trim((string) $user['estado_empleado']),
-                    'Activo'
-                ) !== 0
-            ) {
-                rs_flash('error', 'El empleado se encuentra inactivo.');
-                rs_redirect('login.php');
-            }
-        }
-
-        else {
+        $tipo = strtolower(trim((string) $user['tipo_usuario']));
+        if ($tipo === 'administrador') {
+            $idRol = 1;
+            $nombreRol = 'Administrador';
+        } elseif ($tipo === 'empleado') {
+            $idRol = 2;
+            $nombreRol = 'Empleado';
+        } else {
             rs_flash('error', 'El rol de esta cuenta no tiene acceso.');
             rs_redirect('login.php');
         }
 
-        // Crear sesión.
-        rs_login_usuario($user);
-
-        // Redirigir según el rol.
-        if (strcasecmp((string) $user['nombre_rol'], 'Administrador') === 0) {
-            rs_redirect('dashboardAD/index.php');
+        // Migrar a hash si estaba en texto plano o el hash es antiguo.
+        if (!$esHash || password_needs_rehash($guardado, PASSWORD_DEFAULT)) {
+            $conexion->prepare("UPDATE usuarios SET password = :p WHERE id_cuenta = :id")
+                ->execute(['p' => rs_password_hash_safe($password), 'id' => $user['id_cuenta']]);
         }
 
-        rs_redirect('dashboardEM/index.php');
+        rs_login_usuario([
+            'id_cuenta' => $user['id_cuenta'],
+            'id_administrador' => $idRol === 1 ? $user['id_cuenta'] : null,
+            'id_empleado' => $idRol === 2 ? $user['id_cuenta'] : null,
+            'id_rol' => $idRol,
+            'nombre_rol' => $nombreRol,
+            'nombre' => $user['nombre_usuario'] ?? '',
+            'apellido' => '',
+            'correo' => $user['correo'],
+        ]);
+
+        rs_redirect($idRol === 1 ? 'dashboardAD/index.php' : 'dashboardEM/index.php');
 
     } catch (PDOException $e) {
 
