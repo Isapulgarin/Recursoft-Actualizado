@@ -7,7 +7,7 @@ require_once __DIR__ . '/../includes/sliderEM.php';
 require_once __DIR__ . '/../includes/navbarEM.php';
 ?>
 
-<main class="main-content">
+<main class="main-content dashboard-content">
     <section class="employee-hero section-gap">
         <h2>Bienvenido al panel del empleado</h2>
         <p>Consulte recursos, gestione sus préstamos y reporte incidencias desde este espacio.</p>

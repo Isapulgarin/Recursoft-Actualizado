@@ -347,7 +347,7 @@ require_once __DIR__ . '/includes/navbar-publica.php';
     </section>
 
     <!-- BENEFICIOS -->
-    <section class="section-space bg-soft">
+    <section class="section-space bg-soft benefits-section">
         <div class="container">
             <div class="section-heading text-center">
                 <span class="section-kicker">Una plataforma organizada</span>
@@ -404,17 +404,26 @@ require_once __DIR__ . '/includes/navbar-publica.php';
                 </p>
             </div>
 
-            <div class="contact-card text-center">
-                <div class="contact-icon">
+            <div class="contact-card">
+                <div class="contact-icon" aria-hidden="true">
                     <i class="bi bi-chat-square-text"></i>
                 </div>
 
-                <h3>¿Tienes preguntas sobre RecurSoft?</h3>
+                <div class="contact-card-copy">
+                    <span class="contact-kicker">Atención institucional</span>
+                    <h3>¿Tienes preguntas sobre RecurSoft?</h3>
 
-                <p class="text-secondary mb-0">
-                    Comunícate con el equipo encargado de la plataforma a través de los
-                    canales oficiales de tu institución.
-                </p>
+                    <p class="text-secondary mb-0">
+                        Comunícate con el equipo encargado de la plataforma a través de los
+                        canales oficiales de tu institución.
+                    </p>
+
+                    <div class="contact-channel" aria-label="Número de contacto por WhatsApp">
+                        <i class="bi bi-whatsapp" aria-hidden="true"></i>
+                        <span>WhatsApp</span>
+                        <strong dir="ltr">+57 314 520 8956</strong>
+                    </div>
+                </div>
             </div>
         </div>
     </section>

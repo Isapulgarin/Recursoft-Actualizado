@@ -6,7 +6,7 @@
 <nav class="navbar navbar-expand-lg navbar-light bg-white sticky-top public-navbar">
     <div class="container">
         <a class="navbar-brand d-flex align-items-center gap-2 fw-bold" href="<?php echo rs_h(RS_BASE); ?>index.php#inicio">
-            <span class="brand-mark"><i class="bi bi-box-seam-fill"></i></span>
+            <img class="brand-logo" src="<?php echo rs_h(RS_BASE); ?>IMG/logo-recursoft.png" alt="Logotipo RecurSoft">
             <span>RecurSoft</span>
         </a>
 

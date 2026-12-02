@@ -170,7 +170,7 @@ require_once __DIR__ . '/../includes/navbar.php';
 
 ?>
 
-<main class="main-content">
+<main class="main-content dashboard-content">
 
     <section class="admin-hero section-gap">
         <h2>Bienvenido al panel de administración</h2>
@@ -448,7 +448,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     label: 'Préstamos registrados',
                     data: prestamos.map(item => item.cantidad),
-                    backgroundColor: '#2563eb',
+                    backgroundColor: '#24558a',
                     borderRadius: 7,
                     maxBarThickness: 45
                 }]
@@ -492,9 +492,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 datasets: [{
                     data: Object.values(estados),
                     backgroundColor: [
-                        '#16a34a',
-                        '#2563eb',
-                        '#dc2626'
+                        '#f2c230',
+                        '#202936',
+                        '#c83b45'
                     ],
                     borderWidth: 2,
                     borderColor: '#ffffff',

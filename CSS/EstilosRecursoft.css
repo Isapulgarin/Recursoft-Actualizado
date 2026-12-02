@@ -3,13 +3,13 @@
    ========================================================================== */
 
 :root {
-    --color-primary: #142b4a;
+    --color-primary: #202936;
     --color-secondary: #24558a;
-    --color-background: #f4f6fa;
+    --color-background: #f7f8fa;
     --color-surface: #ffffff;
-    --color-text: #1d2735;
-    --color-muted: #647184;
-    --color-border: #dce3ec;
+    --color-text: #202124;
+    --color-muted: #626b78;
+    --color-border: #e1e4e8;
     --color-accent: #f2c230;
     --color-info: #24558a;
     --color-danger: #c83b45;
@@ -17,6 +17,9 @@
     --color-yellow-soft: #fff6d8;
     --color-blue-soft: #eaf1fa;
     --color-red-soft: #fbecee;
+    --color-charcoal: #202936;
+    --color-admin-sidebar: #142b4a;
+    --color-blue-hover: #193f6d;
 
     --color1: var(--color-primary);
     --color2: var(--color-secondary);
@@ -38,8 +41,8 @@
     --navbar-height: 68px;
     --radius: 14px;
     --radius-sm: 10px;
-    --shadow: 0 10px 28px rgba(20, 43, 74, 0.08);
-    --shadow-sm: 0 3px 12px rgba(20, 43, 74, 0.05);
+    --shadow: 0 10px 28px rgba(32, 41, 54, 0.08);
+    --shadow-sm: 0 3px 12px rgba(32, 41, 54, 0.05);
     --focus-ring: 0 0 0 0.2rem rgba(36, 85, 138, 0.18);
     --font: "Plus Jakarta Sans", "Segoe UI", sans-serif;
     --transition: 0.22s ease;
@@ -1209,5 +1212,166 @@ html {
         right: 18px;
         font-size: 19px;
     }
+}
+
+/* Identidad institucional para la página principal */
+.public-page .hero-section {
+    background: linear-gradient(110deg, #fff 0%, #fff 72%, #fffaf0 100%);
+}
+
+.public-page .btn-brand {
+    background: var(--color-secondary);
+    border-color: var(--color-secondary);
+}
+
+.public-page .btn-brand:hover,
+.public-page .btn-brand:focus {
+    background: var(--color-primary);
+    border-color: var(--color-primary);
+}
+
+.public-page .section-kicker,
+.public-page .preview-tile > i,
+.public-page .mini-feature > i,
+.public-page .benefit-item > i {
+    color: var(--color-secondary);
+}
+
+.public-page .about-icon,
+.public-page .info-icon,
+.public-page .feature-icon,
+.public-page .contact-icon {
+    background: var(--color-yellow-soft);
+    color: var(--color-primary);
+}
+
+.public-page .alert-danger {
+    border-color: #f0caca;
+    background: var(--color-red-soft);
+    color: #9e2929;
+}
+
+/* Navegación diferenciada por rol, sin alterar los módulos */
+.role-admin .sidebar-rs,
+.role-admin .sidebar-rs.offcanvas-lg {
+    background: #142b4a !important;
+}
+
+.role-employee .sidebar-rs,
+.role-employee .sidebar-rs.offcanvas-lg {
+    background: #202936 !important;
+}
+
+.role-admin .sidebar-rs .nav-link.active,
+.role-employee .sidebar-rs .nav-link.active {
+    background: var(--color-accent);
+    box-shadow: inset 3px 0 0 #fff;
+    color: #202936;
+    font-weight: 700;
+}
+
+.role-admin .sidebar-rs .nav-link.active i,
+.role-employee .sidebar-rs .nav-link.active i {
+    color: #202936;
+}
+
+/* Componentes compartidos de los dashboards */
+.role-admin .dashboard-content,
+.role-employee .dashboard-content {
+    background: #f7f8fa;
+    color: var(--color-text);
+    font-family: var(--font);
+}
+
+.role-admin .dashboard-content .admin-hero,
+.role-employee .dashboard-content .employee-hero,
+.role-admin .dashboard-content .stat-card,
+.role-employee .dashboard-content .stat-card,
+.role-admin .dashboard-content .quick-access,
+.role-employee .dashboard-content .quick-access,
+.role-admin .dashboard-content .card-rs,
+.role-employee .dashboard-content .card-rs {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.role-admin .dashboard-content .admin-hero,
+.role-employee .dashboard-content .employee-hero {
+    border-left: 4px solid var(--color-accent);
+}
+
+.role-admin .dashboard-content .admin-hero h2,
+.role-employee .dashboard-content .employee-hero h2,
+.role-admin .dashboard-content .page-heading h1,
+.role-employee .dashboard-content .page-heading h1,
+.role-admin .dashboard-content .stat-value,
+.role-employee .dashboard-content .stat-value {
+    color: var(--color-text);
+}
+
+.role-admin .dashboard-content .stat-card,
+.role-employee .dashboard-content .stat-card {
+    position: relative;
+    overflow: hidden;
+}
+
+.role-admin .dashboard-content .stat-card::after,
+.role-employee .dashboard-content .stat-card::after {
+    position: absolute;
+    inset: auto 0 0;
+    height: 3px;
+    background: var(--color-accent);
+    content: "";
+}
+
+.role-admin .dashboard-content .stat-icon.bg-1,
+.role-employee .dashboard-content .stat-icon.bg-1 {
+    background: var(--color-yellow-soft);
+    color: #604900;
+}
+
+.role-admin .dashboard-content .stat-icon.bg-2,
+.role-employee .dashboard-content .stat-icon.bg-2 {
+    background: var(--color-blue-soft);
+    color: var(--color-secondary);
+}
+
+.role-admin .dashboard-content .stat-icon.bg-3,
+.role-employee .dashboard-content .stat-icon.bg-3 {
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+}
+
+.role-admin .dashboard-content .stat-icon.bg-4,
+.role-employee .dashboard-content .stat-icon.bg-4 {
+    background: #eceef1;
+    color: var(--color-charcoal);
+}
+
+.role-admin .dashboard-content .card-rs > .card-header,
+.role-employee .dashboard-content .card-rs > .card-header {
+    border-bottom: 1px solid var(--color-border);
+    background: #f8f9fb;
+    color: var(--color-text);
+}
+
+.role-admin .dashboard-content .table thead th,
+.role-employee .dashboard-content .table thead th {
+    background: #f1f3f6;
+    color: #536176;
+}
+
+.role-admin .dashboard-content .table tbody td,
+.role-employee .dashboard-content .table tbody td {
+    color: var(--color-text);
+}
+
+.role-admin .dashboard-content .quick-access:hover,
+.role-employee .dashboard-content .quick-access:hover {
+    border-color: #b7c8dc;
+    background: #fff;
+    box-shadow: var(--shadow);
 }
 

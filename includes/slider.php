@@ -11,7 +11,7 @@ $activePage = $activePage ?? '';
     </div>
     <div class="offcanvas-body">
         <div class="sidebar-brand">
-            <img src="<?php echo rs_h(RS_BASE); ?>IMG/logo.png" alt="Logotipo RecurSoft">
+            <img src="<?php echo rs_h(RS_BASE); ?>IMG/logo-recursoft.png" alt="Logotipo RecurSoft">
             <div class="sidebar-text">
                 <div class="sidebar-brand-title">RecurSoft</div>
                 <div class="sidebar-brand-sub">Panel administrador</div>

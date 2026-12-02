@@ -4,11 +4,11 @@
 ========================================= */
 
 .main-content.categorias-page {
-    --cat-azul: #2563eb;
-    --cat-azul-osc: #1d4ed8;
-    --cat-borde: #e2e8f0;
-    --cat-texto: #0f172a;
-    --cat-suave: #64748b;
+    --cat-azul: var(--color-secondary);
+    --cat-azul-osc: var(--color-blue-hover);
+    --cat-borde: var(--color-border);
+    --cat-texto: var(--color-text);
+    --cat-suave: var(--color-muted);
 }
 
 /* =========================================
@@ -219,20 +219,20 @@
     border: 1px solid transparent;
 }
 
-/* Activo: verde */
+/* Activo: amarillo institucional */
 
 .main-content.categorias-page .estado-categoria.activo {
-    color: #15803d !important;
-    background: #dcfce7 !important;
-    border-color: #bbf7d0;
+    color: #534100 !important;
+    background: var(--color-yellow-soft) !important;
+    border-color: #e7d36b;
 }
 
-/* Inactivo: rojo */
+/* Inactivo: neutral */
 
 .main-content.categorias-page .estado-categoria.inactivo {
-    color: #dc2626 !important;
-    background: #fee2e2 !important;
-    border-color: #fecaca;
+    color: var(--color-charcoal) !important;
+    background: #eceef1 !important;
+    border-color: var(--color-border);
 }
 
 /* =========================================
@@ -401,9 +401,9 @@
 }
 /* Estado activo */
 .estado-categoria.activo {
-    background-color: #dcfce7;
-    color: #15803d;
-    border: 1px solid #86efac;
+    background-color: var(--color-yellow-soft);
+    color: #534100;
+    border: 1px solid #e7d36b;
     padding: 6px 12px;
     border-radius: 20px;
     font-size: 12px;
@@ -412,9 +412,9 @@
 
 /* Estado inactivo */
 .estado-categoria.inactivo {
-    background-color: #fee2e2;
-    color: #b91c1c;
-    border: 1px solid #fca5a5;
+    background-color: #eceef1;
+    color: var(--color-charcoal);
+    border: 1px solid var(--color-border);
     padding: 6px 12px;
     border-radius: 20px;
     font-size: 12px;

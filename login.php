@@ -19,7 +19,7 @@ require_once __DIR__ . '/includes/head.php';
 
         <div class="col-lg-6 d-none d-lg-flex login-brand-panel">
             <div class="px-lg-5">
-                <img src="<?php echo rs_h(RS_BASE); ?>IMG/logo.png" alt="Logotipo RecurSoft">
+                <img src="<?php echo rs_h(RS_BASE); ?>IMG/logo-recursoft.png" alt="Logotipo RecurSoft">
 
                 <h1 class="display-6 fw-bold mb-3">RecurSoft</h1>
 
@@ -47,10 +47,10 @@ require_once __DIR__ . '/includes/head.php';
 
                 <div class="d-flex d-lg-none align-items-center gap-3 mb-3">
                     <img
-                        src="<?php echo rs_h(RS_BASE); ?>IMG/logo.png"
+                        src="<?php echo rs_h(RS_BASE); ?>IMG/logo-recursoft.png"
                         alt="Logotipo RecurSoft"
-                        width="56"
-                        height="56"
+                        width="38"
+                        height="50"
                         class="rounded-3"
                     >
 

@@ -670,3 +670,869 @@ body.role-employee {
         transition-duration: 0.01ms !important;
     }
 }
+
+/* Capa final de color institucional para páginas y módulos */
+body.role-admin,
+body.role-employee {
+    background: var(--color-background);
+    color: var(--color-text);
+}
+
+.role-admin .sidebar-rs,
+.role-admin .sidebar-rs.offcanvas-lg {
+    background: var(--color-admin-sidebar) !important;
+}
+
+.role-employee .sidebar-rs,
+.role-employee .sidebar-rs.offcanvas-lg {
+    background: var(--color-charcoal) !important;
+}
+
+.sidebar-rs .nav-link {
+    color: rgba(255, 255, 255, .9);
+}
+
+.sidebar-rs .nav-link:hover {
+    background: rgba(255, 255, 255, .12);
+    color: #fff;
+}
+
+.role-admin .sidebar-rs .nav-link.active,
+.role-employee .sidebar-rs .nav-link.active {
+    background: var(--color-accent);
+    box-shadow: inset 3px 0 0 var(--color-charcoal);
+    color: var(--color-charcoal);
+}
+
+.role-admin .sidebar-rs .nav-link.active i,
+.role-employee .sidebar-rs .nav-link.active i {
+    color: var(--color-charcoal);
+}
+
+.navbar-rs {
+    border-top: 3px solid var(--color-accent);
+    background: var(--color-surface);
+}
+
+.navbar-rs .brand-name,
+.main-content .page-heading h1,
+.main-content .page-heading h2,
+.admin-hero h2,
+.employee-hero h2,
+.main-content .filtros-titulo h5,
+.main-content .filtros-recursos-header h5,
+.main-content .filtros-prestamos-titulo,
+.main-content .tabla-empleados-encabezado h5,
+.main-content .tabla-usuarios-encabezado h5,
+.main-content .tabla-prestamos-header h5,
+.main-content .tabla-recursos-header h5,
+.main-content .panel-heading h2,
+.main-content .tabla-devoluciones-header h5 {
+    color: var(--color-text);
+}
+
+.main-content {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font);
+}
+
+.role-admin .empleados-page,
+.role-admin .usuarios-page,
+.role-admin .recursos-page,
+.role-admin .prestamos-page,
+.role-admin .devoluciones-page,
+.role-admin .categorias-page,
+.role-employee .empleados-page,
+.role-employee .usuarios-page,
+.role-employee .recursos-page,
+.role-employee .prestamos-page,
+.role-employee .devoluciones-page,
+.role-employee .categorias-page {
+    background: var(--color-background);
+    color: var(--color-text);
+    font-family: var(--font);
+}
+
+.main-content .card-rs,
+.main-content .card-categoria,
+.main-content .empleado-card,
+.main-content .usuario-card,
+.main-content .admin-card,
+.main-content .prestamo-card,
+.main-content .devolucion-card,
+.main-content .resumen-card,
+.main-content .stat-card,
+.main-content .filtros-empleados,
+.main-content .filtros-usuarios,
+.main-content .filtros-prestamos,
+.main-content .filtros-recursos,
+.main-content .filtros-categorias,
+.main-content .panel-devoluciones,
+.main-content .tabla-empleados-contenedor,
+.main-content .tabla-usuarios-contenedor,
+.main-content .tabla-administradores-contenedor,
+.main-content .tabla-prestamos-contenedor,
+.main-content .tabla-recursos,
+.main-content .tabla-categorias-contenedor,
+.main-content .tabla-devoluciones-contenedor,
+.main-content .panel-administradores {
+    border-color: var(--color-border);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-sm);
+}
+
+.main-content .card-rs > .card-header,
+.main-content .tabla-empleados-encabezado,
+.main-content .tabla-usuarios-encabezado,
+.main-content .tabla-prestamos-header,
+.main-content .tabla-recursos-header,
+.main-content .tabla-devoluciones-header,
+.main-content .panel-admin-heading {
+    background: #f3f4f6;
+    color: var(--color-text);
+}
+
+.role-admin .dashboard-content .admin-hero,
+.role-employee .dashboard-content .employee-hero {
+    border-left-color: var(--color-accent);
+    background: var(--color-surface);
+}
+
+.role-admin .dashboard-content .stat-card,
+.role-employee .dashboard-content .stat-card {
+    border-top: 4px solid var(--color-accent);
+    background: var(--color-surface);
+}
+
+.role-admin .dashboard-content .row > div:nth-child(4n + 2) .stat-card,
+.role-employee .dashboard-content .row > div:nth-child(4n + 2) .stat-card {
+    border-top-color: var(--color-secondary);
+}
+
+.role-admin .dashboard-content .row > div:nth-child(4n + 3) .stat-card,
+.role-employee .dashboard-content .row > div:nth-child(4n + 3) .stat-card {
+    border-top-color: var(--color-danger);
+}
+
+.role-admin .dashboard-content .row > div:nth-child(4n) .stat-card,
+.role-employee .dashboard-content .row > div:nth-child(4n) .stat-card {
+    border-top-color: var(--color-charcoal);
+}
+
+.stat-icon.bg-1 {
+    background: var(--color-yellow-soft);
+    color: var(--color-charcoal);
+}
+
+.stat-icon.bg-2 {
+    background: var(--color-blue-soft);
+    color: var(--color-secondary);
+}
+
+.stat-icon.bg-3 {
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+}
+
+.stat-icon.bg-4 {
+    background: #eceef1;
+    color: var(--color-charcoal);
+}
+
+.main-content .row > div:nth-child(4n + 1) .resumen-card,
+.main-content .row > div:nth-child(4n + 1) .empleado-card,
+.main-content .row > div:nth-child(4n + 1) .usuario-card,
+.main-content .row > div:nth-child(4n + 1) .prestamo-card,
+.main-content .row > div:nth-child(4n + 1) .devolucion-card,
+.resumen-recursos > :nth-child(4n + 1) .resumen-card,
+.resumen-prestamos > :nth-child(4n + 1) .prestamo-card,
+.resumen-devoluciones > :nth-child(4n + 1) .devolucion-card {
+    border-top: 4px solid var(--color-accent);
+}
+
+.main-content .row > div:nth-child(4n + 2) .resumen-card,
+.main-content .row > div:nth-child(4n + 2) .empleado-card,
+.main-content .row > div:nth-child(4n + 2) .usuario-card,
+.main-content .row > div:nth-child(4n + 2) .prestamo-card,
+.main-content .row > div:nth-child(4n + 2) .devolucion-card,
+.resumen-recursos > :nth-child(4n + 2) .resumen-card,
+.resumen-prestamos > :nth-child(4n + 2) .prestamo-card,
+.resumen-devoluciones > :nth-child(4n + 2) .devolucion-card {
+    border-top: 4px solid var(--color-secondary);
+}
+
+.main-content .row > div:nth-child(4n + 3) .resumen-card,
+.main-content .row > div:nth-child(4n + 3) .empleado-card,
+.main-content .row > div:nth-child(4n + 3) .usuario-card,
+.main-content .row > div:nth-child(4n + 3) .prestamo-card,
+.main-content .row > div:nth-child(4n + 3) .devolucion-card,
+.resumen-recursos > :nth-child(4n + 3) .resumen-card,
+.resumen-prestamos > :nth-child(4n + 3) .prestamo-card,
+.resumen-devoluciones > :nth-child(4n + 3) .devolucion-card {
+    border-top: 4px solid var(--color-danger);
+}
+
+.main-content .row > div:nth-child(4n) .resumen-card,
+.main-content .row > div:nth-child(4n) .empleado-card,
+.main-content .row > div:nth-child(4n) .usuario-card,
+.main-content .row > div:nth-child(4n) .prestamo-card,
+.main-content .row > div:nth-child(4n) .devolucion-card,
+.resumen-recursos > :nth-child(4n) .resumen-card,
+.resumen-prestamos > :nth-child(4n) .prestamo-card,
+.resumen-devoluciones > :nth-child(4n) .devolucion-card {
+    border-top: 4px solid var(--color-charcoal);
+}
+
+.icono-azul,
+.resumen-icono.azul,
+.filtros-icono,
+.filtros-recursos-icono {
+    background: var(--color-blue-soft);
+    color: var(--color-secondary);
+}
+
+.icono-verde,
+.resumen-icono.verde,
+.estado-empleado.activo,
+.estado-usuario.activo,
+.estado-categoria.activo,
+.estado-recurso.bueno,
+.estado-prestamo.activo,
+.estado-prestamo.devuelto,
+.disponibilidad-recurso.disponible {
+    background: var(--color-yellow-soft);
+    color: #534100;
+}
+
+.icono-naranja,
+.icono-rojo,
+.resumen-icono.naranja,
+.resumen-icono.rojo {
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+}
+
+.devoluciones-page .estado-activo,
+.devoluciones-page .estado-bueno,
+.devoluciones-page .estado-regular {
+    background: var(--color-yellow-soft);
+    color: #534100;
+}
+
+.devoluciones-page .estado-vencido,
+.devoluciones-page .estado-danado {
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+}
+
+.devoluciones-page .estado-pendiente {
+    background: var(--color-blue-soft);
+    color: var(--color-secondary);
+}
+
+.icono-gris,
+.estado-empleado.inactivo,
+.estado-usuario.inactivo,
+.estado-prestamo.cancelado {
+    background: #eceef1;
+    color: var(--color-charcoal);
+}
+
+.main-content .resumen-card h3,
+.main-content .empleado-card h3,
+.main-content .usuario-card h3,
+.main-content .admin-card h3,
+.main-content .prestamo-card h3,
+.main-content .devolucion-card h3,
+.main-content .resumen-card strong {
+    color: var(--color-text);
+}
+
+.contador-usuarios,
+.contador-recursos,
+.contador-prestamos,
+.contador-empleados,
+.contador-categorias,
+.total-administradores,
+.rol-usuario,
+.codigo-recurso,
+.id-empleado,
+.cargo-empleado {
+    background: var(--color-yellow-soft);
+    color: #534100;
+}
+
+.main-content .table thead th,
+.main-content .tabla-empleados thead th,
+.main-content .tabla-usuarios thead th,
+.main-content .tabla-recursos thead th,
+.main-content .tabla-prestamos thead th,
+.main-content .tabla-devoluciones thead th,
+.main-content .tabla-categorias thead th,
+.main-content.categorias-page .tabla-categorias thead th,
+.main-content .tabla-administradores thead th {
+    border-color: var(--color-border);
+    border-bottom: 2px solid var(--color-accent);
+    background: #f1f3f5;
+    color: #343a40;
+}
+
+.main-content .table tbody td,
+.main-content .tabla-empleados tbody td,
+.main-content .tabla-usuarios tbody td,
+.main-content .tabla-recursos tbody td,
+.main-content .tabla-prestamos tbody td,
+.main-content .tabla-devoluciones tbody td,
+.main-content .tabla-categorias tbody td,
+.main-content .tabla-administradores tbody td {
+    border-color: var(--color-border);
+    color: #343a40;
+}
+
+.main-content .table tbody tr:hover,
+.main-content .tabla-empleados tbody tr:hover,
+.main-content .tabla-usuarios tbody tr:hover,
+.main-content .tabla-recursos tbody tr:hover,
+.main-content .tabla-prestamos tbody tr:hover,
+.main-content .tabla-devoluciones tbody tr:hover,
+.main-content .tabla-categorias tbody tr:hover {
+    background: #f8f8f6;
+}
+
+.btn-primary,
+.btn-success,
+.btn-info,
+.btn-rs,
+.btn-prestamo-principal,
+.btn-registrar,
+.btn-nueva-devolucion,
+.btn-aplicar-filtros,
+.btn-buscar,
+.btn-categoria-principal,
+.btn-modal-guardar,
+.btn-recurso-editar,
+.btn-accion.editar {
+    border-color: var(--color-secondary);
+    background: var(--color-secondary);
+    color: #fff;
+}
+
+.btn-primary:hover,
+.btn-success:hover,
+.btn-info:hover,
+.btn-rs:hover,
+.btn-prestamo-principal:hover,
+.btn-registrar:hover,
+.btn-nueva-devolucion:hover,
+.btn-aplicar-filtros:hover,
+.btn-buscar:hover,
+.btn-categoria-principal:hover,
+.btn-modal-guardar:hover,
+.btn-recurso-editar:hover,
+.btn-accion.editar:hover {
+    border-color: var(--color-blue-hover);
+    background: var(--color-blue-hover);
+    color: #fff;
+}
+
+.btn-warning {
+    --bs-btn-color: var(--color-charcoal);
+    --bs-btn-bg: var(--color-accent);
+    --bs-btn-border-color: var(--color-accent);
+    --bs-btn-hover-color: var(--color-charcoal);
+    --bs-btn-hover-bg: #e6bb35;
+    --bs-btn-hover-border-color: #e6bb35;
+}
+
+.btn-danger,
+.btn-recurso-eliminar,
+.btn-accion.eliminar,
+.btn-accion.desactivar,
+.btnEliminarCategoria {
+    border-color: var(--color-danger);
+    background: var(--color-danger);
+    color: #fff;
+}
+
+.btn-danger:hover,
+.btn-recurso-eliminar:hover,
+.btn-accion.eliminar:hover,
+.btn-accion.desactivar:hover,
+.btnEliminarCategoria:hover {
+    border-color: #a92d37;
+    background: #a92d37;
+    color: #fff;
+}
+
+.btn-accion.activar {
+    border-color: #e5c54c;
+    background: var(--color-yellow-soft);
+    color: #534100;
+}
+
+.btn-accion.activar:hover {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+    color: var(--color-charcoal);
+}
+
+.btn-limpiar,
+.btn-limpiar-filtros,
+.btn-modal-cancelar {
+    border-color: var(--color-border);
+    background: #f1f2f4;
+    color: var(--color-charcoal);
+}
+
+.main-content .form-control:focus,
+.main-content .form-select:focus,
+.modal .form-control:focus,
+.modal .form-select:focus {
+    border-color: var(--color-secondary);
+    box-shadow: var(--focus-ring);
+}
+
+.modal .modal-header {
+    border-bottom: 3px solid var(--color-accent);
+    background: var(--color-charcoal);
+    color: var(--color-surface);
+}
+
+.role-admin .modal-recurso .modal-header,
+.role-admin .modal-usuario .modal-header,
+.role-admin .modal-empleado .modal-header {
+    border-bottom: 3px solid var(--color-accent);
+    background: var(--color-charcoal);
+    color: var(--color-surface);
+}
+
+.modal .modal-header .modal-title,
+.role-admin .modal-recurso .modal-title,
+.role-admin .modal-usuario .modal-title,
+.role-admin .modal-empleado .modal-title {
+    color: var(--color-surface);
+}
+
+.alert-info {
+    border-color: #cfdeed;
+    background: var(--color-blue-soft);
+    color: #173d63;
+}
+
+.alert-warning {
+    border-color: #e7d36b;
+    background: var(--color-yellow-soft);
+    color: #534100;
+}
+
+.alert-danger {
+    border-color: #efc3c6;
+    background: var(--color-red-soft);
+    color: #8f252e;
+}
+
+.alert-success {
+    border-color: #cfdeed;
+    background: var(--color-blue-soft);
+    color: #173d63;
+}
+
+body.public-page .public-navbar {
+    border-top: 3px solid var(--color-accent);
+    background: var(--color-surface);
+}
+
+body.public-page .public-navbar .navbar-brand,
+body.public-page .hero-title,
+body.public-page .section-heading h2,
+body.public-page .info-card h2,
+body.public-page .feature-card h3,
+body.public-page .value-card h3,
+body.public-page .contact-card h3 {
+    color: var(--color-text);
+}
+
+body.public-page .hero-section {
+    background:
+        radial-gradient(ellipse at 84% 22%, rgba(200, 59, 69, .13) 0%, rgba(200, 59, 69, 0) 40%),
+        radial-gradient(ellipse at 12% 88%, rgba(242, 194, 48, .16) 0%, rgba(242, 194, 48, 0) 42%),
+        #fff;
+}
+
+body.public-page .btn-brand {
+    border-color: var(--color-secondary);
+    background: var(--color-secondary);
+    color: #fff;
+}
+
+body.public-page .btn-outline-brand {
+    border-color: var(--color-charcoal);
+    color: var(--color-charcoal);
+}
+
+body.public-page .btn-outline-brand:hover {
+    border-color: var(--color-charcoal);
+    background: var(--color-charcoal);
+    color: #fff;
+}
+
+body.public-page .about-illustration,
+body.public-page .info-card,
+body.public-page .feature-card,
+body.public-page .value-card,
+body.public-page .contact-card {
+    border-color: var(--color-border);
+    background: var(--color-surface);
+    color: var(--color-text);
+}
+
+body.public-page .about-illustration {
+    border-top: 4px solid var(--color-accent);
+}
+
+body.public-page #funciones .feature-card,
+body.public-page .section-space > .container > .row > div > .info-card,
+body.public-page .value-card {
+    border-top: 3px solid var(--color-accent);
+}
+
+body.public-page #funciones .row > div:nth-child(4n + 1) .feature-card,
+body.public-page #funciones .row > div:nth-child(4n + 1) .feature-icon,
+body.public-page .section-space > .container > .row > div:nth-child(2n + 1) > .info-card,
+body.public-page .section-space > .container > .row > div:nth-child(4n + 1) > .value-card {
+    border-top-color: var(--color-accent);
+}
+
+body.public-page #funciones .row > div:nth-child(4n + 2) .feature-card,
+body.public-page #funciones .row > div:nth-child(4n + 2) .feature-icon,
+body.public-page .section-space > .container > .row > div:nth-child(2n) > .info-card,
+body.public-page .section-space > .container > .row > div:nth-child(4n + 2) > .value-card {
+    border-top-color: var(--color-secondary);
+}
+
+body.public-page #funciones .row > div:nth-child(4n + 3) .feature-card,
+body.public-page #funciones .row > div:nth-child(4n + 3) .feature-icon,
+body.public-page .section-space > .container > .row > div:nth-child(4n + 3) > .value-card {
+    border-top-color: var(--color-danger);
+}
+
+body.public-page #funciones .row > div:nth-child(4n) .feature-card,
+body.public-page #funciones .row > div:nth-child(4n) .feature-icon,
+body.public-page .section-space > .container > .row > div:nth-child(4n) > .value-card {
+    border-top-color: var(--color-charcoal);
+}
+
+body.public-page .feature-icon,
+body.public-page .info-icon,
+body.public-page .contact-icon {
+    border-top: 3px solid var(--color-accent);
+    background: var(--color-yellow-soft);
+    color: var(--color-charcoal);
+}
+
+body.public-page #funciones .row > div:nth-child(4n + 2) .feature-icon {
+    background: var(--color-blue-soft);
+    color: var(--color-secondary);
+}
+
+body.public-page #funciones .row > div:nth-child(4n + 3) .feature-icon,
+body.public-page .contact-icon {
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+}
+
+body.public-page .preview-panel-header,
+body.public-page .site-footer {
+    background: var(--color-charcoal);
+}
+
+body.public-page .section-kicker,
+body.public-page .eyebrow {
+    color: var(--color-secondary);
+}
+
+body.public-page #contacto {
+    background:
+        radial-gradient(ellipse at 50% 48%, rgba(200, 59, 69, .08) 0%, rgba(200, 59, 69, 0) 66%),
+        #fff;
+}
+
+body.public-page .contact-card {
+    display: grid;
+    grid-template-columns: 72px minmax(0, 1fr);
+    align-items: center;
+    gap: 1.35rem;
+    max-width: 860px;
+    border: 1px solid #f0d7d9;
+    border-top: 4px solid var(--color-danger);
+    border-radius: 20px;
+    background: linear-gradient(120deg, #fff 0%, #fff 76%, #fffaf0 100%);
+    box-shadow: 0 16px 42px rgba(32, 41, 54, .08);
+    text-align: left;
+}
+
+body.public-page .contact-icon {
+    width: 68px;
+    height: 68px;
+    margin: 0;
+    border: 1px solid #f0d7d9;
+    border-top: 3px solid var(--color-danger);
+    border-radius: 18px;
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+    font-size: 1.7rem;
+}
+
+body.public-page .contact-kicker {
+    display: block;
+    margin-bottom: .45rem;
+    color: var(--color-danger);
+    font-size: .72rem;
+    font-weight: 800;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+}
+
+body.public-page .contact-card h3 {
+    margin-bottom: .55rem;
+}
+
+body.public-page .contact-card p {
+    max-width: 650px;
+    line-height: 1.7;
+}
+
+body.public-page .contact-channel {
+    display: inline-flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: .55rem;
+    margin-top: 1.1rem;
+    padding: .7rem .95rem;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    background: var(--color-blue-soft);
+    color: var(--color-charcoal);
+    font-size: .9rem;
+}
+
+body.public-page .contact-channel i {
+    color: var(--color-secondary);
+    font-size: 1.15rem;
+}
+
+body.public-page .contact-channel span {
+    color: var(--color-secondary);
+    font-weight: 700;
+}
+
+body.public-page .contact-channel strong {
+    color: var(--color-charcoal);
+    font-weight: 800;
+}
+
+body.public-page .app-footer {
+    border-top-color: var(--color-accent);
+}
+
+body.public-page .benefits-section {
+    background:
+        radial-gradient(ellipse at 10% 12%, rgba(242, 194, 48, .13) 0%, rgba(242, 194, 48, 0) 38%),
+        radial-gradient(ellipse at 90% 86%, rgba(200, 59, 69, .08) 0%, rgba(200, 59, 69, 0) 38%),
+        #f7f8fa;
+}
+
+body.public-page .benefits-section .section-heading h2::after {
+    display: block;
+    width: 44px;
+    height: 4px;
+    margin: .85rem auto 0;
+    border-radius: 99px;
+    background: var(--color-accent);
+    content: "";
+}
+
+body.public-page .benefit-item {
+    min-height: 100%;
+    padding: 1.4rem 1rem 1.5rem;
+    border: 1px solid var(--color-border);
+    border-top: 4px solid var(--color-accent);
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 22px rgba(32, 41, 54, .055);
+    transition: transform var(--transition), box-shadow var(--transition);
+}
+
+body.public-page .benefits-section .row > div:nth-child(4n + 2) .benefit-item {
+    border-top-color: var(--color-secondary);
+}
+
+body.public-page .benefits-section .row > div:nth-child(4n + 3) .benefit-item {
+    border-top-color: var(--color-danger);
+}
+
+body.public-page .benefits-section .row > div:nth-child(4n) .benefit-item {
+    border-top-color: var(--color-charcoal);
+}
+
+body.public-page .benefit-item:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 14px 30px rgba(32, 41, 54, .1);
+}
+
+body.public-page .benefit-item > i {
+    display: grid;
+    place-items: center;
+    width: 58px;
+    height: 58px;
+    margin: 0 auto 1rem;
+    border-radius: 16px;
+    background: var(--color-yellow-soft);
+    color: var(--color-charcoal);
+    font-size: 1.75rem;
+}
+
+body.public-page .benefits-section .row > div:nth-child(4n + 2) .benefit-item > i {
+    background: var(--color-blue-soft);
+    color: var(--color-secondary);
+}
+
+body.public-page .benefits-section .row > div:nth-child(4n + 3) .benefit-item > i {
+    background: var(--color-red-soft);
+    color: var(--color-danger);
+}
+
+body.public-page .benefits-section .row > div:nth-child(4n) .benefit-item > i {
+    background: #eceef1;
+    color: var(--color-charcoal);
+}
+
+body.public-page .benefit-item h3 {
+    margin: 0 0 .45rem;
+    color: var(--color-text);
+    font-size: 1rem;
+    font-weight: 750;
+}
+
+body.public-page .benefit-item p {
+    margin: 0;
+    color: var(--color-muted);
+    font-size: .88rem;
+    line-height: 1.6;
+}
+
+.role-admin .dashboard-content {
+    background:
+        radial-gradient(ellipse at 92% 5%, rgba(242, 194, 48, .16) 0%, rgba(242, 194, 48, 0) 34rem),
+        radial-gradient(ellipse at 8% 42%, rgba(36, 85, 138, .09) 0%, rgba(36, 85, 138, 0) 38rem),
+        #f7f8fa;
+}
+
+.role-employee .dashboard-content {
+    background:
+        radial-gradient(ellipse at 92% 7%, rgba(200, 59, 69, .1) 0%, rgba(200, 59, 69, 0) 34rem),
+        radial-gradient(ellipse at 8% 45%, rgba(242, 194, 48, .13) 0%, rgba(242, 194, 48, 0) 38rem),
+        #f7f8fa;
+}
+
+.role-admin .dashboard-content .admin-hero {
+    background: linear-gradient(115deg, #fff 0%, #fff 78%, rgba(242, 194, 48, .12) 100%);
+}
+
+.role-employee .dashboard-content .employee-hero {
+    background: linear-gradient(115deg, #fff 0%, #fff 78%, rgba(200, 59, 69, .09) 100%);
+}
+
+.role-admin .main-content:not(.dashboard-content) {
+    background:
+        radial-gradient(ellipse at 92% 5%, rgba(242, 194, 48, .13) 0%, rgba(242, 194, 48, 0) 34rem),
+        radial-gradient(ellipse at 8% 42%, rgba(36, 85, 138, .08) 0%, rgba(36, 85, 138, 0) 38rem),
+        #f7f8fa;
+}
+
+.role-employee .main-content:not(.dashboard-content) {
+    background:
+        radial-gradient(ellipse at 92% 7%, rgba(200, 59, 69, .08) 0%, rgba(200, 59, 69, 0) 34rem),
+        radial-gradient(ellipse at 8% 45%, rgba(242, 194, 48, .11) 0%, rgba(242, 194, 48, 0) 38rem),
+        #f7f8fa;
+}
+
+.role-admin .main-content .empleados-page,
+.role-admin .main-content .usuarios-page,
+.role-admin .main-content .recursos-page,
+.role-admin .main-content .prestamos-page,
+.role-admin .main-content .devoluciones-page,
+.role-admin .main-content .categorias-page,
+.role-admin .main-content .administradores-page,
+.role-employee .main-content .empleados-page,
+.role-employee .main-content .usuarios-page,
+.role-employee .main-content .recursos-page,
+.role-employee .main-content .prestamos-page,
+.role-employee .main-content .devoluciones-page,
+.role-employee .main-content .categorias-page,
+.role-employee .main-content .administradores-page {
+    background-color: transparent;
+}
+
+@media (max-width: 575.98px) {
+    body.public-page .contact-card {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 1rem;
+        text-align: center;
+    }
+
+    body.public-page .contact-card p {
+        font-size: .94rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .main-content *,
+    .main-content *::before,
+    .main-content *::after {
+        scroll-behavior: auto;
+    }
+}
+
+.sidebar-brand > img {
+    width: 44px;
+    height: 58px;
+    object-fit: contain;
+    border-radius: 0;
+    background: transparent;
+}
+
+.login-brand-panel img {
+    width: 112px;
+    height: 146px;
+    object-fit: contain;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+}
+
+.login-card > .d-flex > img {
+    flex: 0 0 auto;
+    object-fit: contain;
+}
+
+.public-navbar .brand-logo {
+    width: 38px;
+    height: 50px;
+    object-fit: contain;
+}
+
+.footer-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: .65rem;
+}
+
+.footer-brand img {
+    width: 38px;
+    height: 50px;
+    object-fit: contain;
+    border-radius: 5px;
+}

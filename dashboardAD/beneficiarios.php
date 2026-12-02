@@ -1,5 +1,9 @@
 <?php
 
+$pageTitle = 'Beneficiarios';
+$dashboardType = 'AD';
+$activePage = 'beneficiarios';
+
 require_once __DIR__ . '/../includes/auth.php';
 
 rs_requiere_admin();

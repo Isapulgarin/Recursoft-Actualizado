@@ -37,7 +37,7 @@ if ($dashboardType === 'AD') {
     <meta name="theme-color" content="#000000">
     <title><?php echo rs_h($pageTitle); ?> | RecurSoft</title>
 
-    <link rel="icon" href="<?php echo rs_h(RS_BASE); ?>IMG/logo.png" type="image/png">
+    <link rel="icon" href="<?php echo rs_h(RS_BASE); ?>IMG/logo-recursoft.png" type="image/png">
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css" rel="stylesheet">

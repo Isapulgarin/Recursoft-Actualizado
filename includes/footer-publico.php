@@ -8,7 +8,8 @@
         <div class="row g-4 align-items-start">
             <div class="col-12 col-lg-6">
                 <a class="footer-brand" href="<?php echo rs_h(RS_BASE); ?>index.php#inicio">
-                    <i class="bi bi-box-seam-fill me-2"></i>RecurSoft
+                    <img src="<?php echo rs_h(RS_BASE); ?>IMG/logo-recursoft.png" alt="">
+                    <span>RecurSoft</span>
                 </a>
                 <p class="footer-description">
                     Plataforma para apoyar la gestión, el control y el seguimiento
